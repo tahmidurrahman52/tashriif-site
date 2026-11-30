@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TNA Performance · Eurotex Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<script>
+/* ================== SETTINGS — change only these ================== */
+window.TNA_CONFIG = {
+  publishId: "2PACX-1vRtu2XjLh1nYJ5xhA3ZIpHVHeUH2907dfEFfnkLgKJnXsUbv-Qmu_3QrNvjw3G8D6cEHbHGswxlrWnS", // File → Share → Publish to web (…/d/e/<this>/pubhtml)
+  gid: null,              // tab id if the sheet has more than one tab (null = first tab)
+  good: 70, ok: 50,       // On-time % colour bands: ≥good green, ≥ok amber, below red
+  refreshMinutes: 10
+};
+/* Which earlier TNA tasks each task waits for. Used for the cascade (knock-on) analysis. */
+window.TNA_DEPENDS = {
+  "Yarn Rcv Start":["Fabrics Booking Release"],
+  "Yarn Rcv End":["Yarn Rcv Start"],
+  "Grey Receive Start":["Yarn Rcv Start"],
+  "Grey Receive End":["Grey Receive Start","Yarn Rcv End"],
+  "Lab dip Approval":["Lab Submission"],
+  "Fin Fabric Delivery Start (Local)":["Grey Receive Start","Lab dip Approval"],
+  "Fin Fabric Delivery End (Local)":["Fin Fabric Delivery Start (Local)","Grey Receive End"],
+  "Imported Fabrics Recieve":["LC Opening (Imported Fabric)"],
+  "PP Fabrics Rcv":["PP Sample Booking Rcv"],
+  "PP Sample Send":["PP Fabrics Rcv","Fin Fabric Delivery Start (Local)","Imported Fabrics Recieve"],
+  "Sewing Acc. Inhouse":["Acc Booking"],
+  "Finishing Acc. Inhouse":["Acc Booking"],
+  "PP Sample & Production File":["PP Sample Send"],
+  "PP Meeting":["PP Sample & Production File"],
+  "PCD":["PP Meeting","Fin Fabric Delivery Start (Local)","Imported Fabrics Recieve","Sewing Acc. Inhouse"],
+  "Print/Emb. Start":["PCD"],
+  "Print/Emb. End":["Print/Emb. Start"],
+  "Sewing Start":["PCD","Print/Emb. Start"],
+  "Sewing End":["Sewing Start","Print/Emb. End","Fin Fabric Delivery End (Local)"],
+  "Final Inspection":["Sewing End","Finishing Acc. Inhouse"],
+  "Ex-Factory Date":["Final Inspection"]
+};
+/* ================================================================== */
+</script>
+<style>
+:root{
+  --bg:#F3F5F8;--panel:#FFFFFF;--panel2:#EEF1F6;--ink:#141C2E;--muted:#5C6780;--line:#DCE1EA;
+  --accent:#D98E2B;--accent2:#2F6FB5;--accent2-soft:#BFD3EC;
+  --good:#1E8E5A;--good-bg:#DDF3E8;--warn:#B7791F;--warn-bg:#FCEFD6;--bad:#C2413A;--bad-bg:#F9E0DE;--hold:#8DA2BF;
+  --display:"Archivo",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(20,28,46,.06),0 4px 16px rgba(20,28,46,.05);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0D1320;--panel:#151D2E;--panel2:#1C263A;--ink:#E8ECF4;--muted:#93A0B8;--line:#26324A;
+  --accent:#F0A84A;--accent2:#6FA6E6;--accent2-soft:#2D4466;
+  --good:#4CC38A;--good-bg:#143326;--warn:#E8B04E;--warn-bg:#3A2C12;--bad:#F07870;--bad-bg:#3D1C1C;--hold:#5D7090;
+  --shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+a{color:var(--accent2)}
+.crumb{font-size:12.5px;margin-bottom:10px}.crumb a{text-decoration:none;color:var(--muted)}.crumb a:hover{color:var(--ink)}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.4vw,34px);margin:2px 0 0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-bg)}
+.live.err i{background:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)}
+.btn{font:600 12.5px var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer}
+.btn:hover{border-color:var(--accent2)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lbl{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+select{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:190px}
+select:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--panel2);padding:4px;border-radius:10px}
+.seg button{font:600 12px var(--body);border:0;background:transparent;color:var(--muted);padding:5px 10px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+nav.jump a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+nav.jump a.hot{border-color:var(--bad);color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.kpi .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .v{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi.hero{border-color:var(--bad);background:linear-gradient(180deg,var(--bad-bg),var(--panel) 80%)}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+.card h2{font-family:var(--display);font-weight:800;font-size:19px;margin:0;letter-spacing:-.005em}
+.card h3{font-family:var(--display);font-weight:700;font-size:15px;margin:18px 0 6px}
+.card .note{color:var(--muted);font-size:12.5px;margin:3px 0 12px;max-width:90ch}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sP{background:var(--good)}.sF{background:var(--bad)}.sO{background:var(--warn)}.sH{background:var(--hold)}
+.sK{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,color-mix(in srgb,var(--bad) 35%,var(--panel)) 3px 6px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* stacked rows */
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:12.5px}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{display:block;color:var(--muted);font-size:11px}
+.row .pc{font-family:var(--mono);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:16px;gap:2px;border-radius:4px;overflow:hidden;background:var(--panel2)}
+.stack>i{display:block;height:100%;min-width:0}
+.stack>i:first-child{border-radius:4px 0 0 4px}.stack>i:last-child{border-radius:0 4px 4px 0}
+.bP{background:var(--good)}.bF{background:var(--bad)}.bO{background:var(--warn)}.bH{background:var(--hold)}
+.bK{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,color-mix(in srgb,var(--bad) 35%,var(--panel)) 3px 6px)}
+.rag{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:1px 6px;font-family:var(--mono);font-weight:600}
+.rg{background:var(--good-bg);color:var(--good)}.ra{background:var(--warn-bg);color:var(--warn)}.rr{background:var(--bad-bg);color:var(--bad)}
+/* tables */
+.tw{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--panel2);position:sticky;top:0}
+tbody tr:hover{background:var(--panel2)}
+tfoot td{font-weight:700}
+/* heatmap */
+.hm{border-collapse:separate;border-spacing:3px;width:100%}
+.hm th{background:none;position:static;font-size:10.5px;padding:2px 4px;text-align:center}
+.hm th:first-child{text-align:left}
+.hm td{border:0;text-align:center;border-radius:6px;padding:7px 4px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:default}
+.hm td:first-child{text-align:left;font-family:var(--body);font-weight:500;color:var(--ink);background:none;white-space:nowrap}
+.hm td.na{background:var(--panel2);color:var(--muted);font-weight:400}
+/* month columns */
+.cols{display:flex;align-items:flex-end;gap:8px;height:220px;padding:22px 4px 0;border-bottom:1px solid var(--line);position:relative}
+.cols .c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:default}
+.cols .c b{font-family:var(--mono);font-size:12px;margin-bottom:4px}
+.cols .c i{display:block;width:min(46px,80%);border-radius:4px 4px 0 0}
+.cols .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:10px;color:var(--muted)}
+.cols .gl span{position:absolute;right:0;top:-14px}
+.xl{display:flex;gap:8px;padding:4px 4px 0}.xl span{flex:1;text-align:center;font-size:11.5px;color:var(--muted);min-width:0}
+/* TL cards */
+.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.tl .n{font-weight:600}.tl .big{font-family:var(--display);font-weight:800;font-size:26px}
+.tl dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0 0;font-size:12px}
+.tl dt{color:var(--muted)}.tl dd{margin:0;font-family:var(--mono);font-weight:600;text-align:right}
+/* cascade */
+.cas-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:8px 0 6px}
+.flowwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.flowwrap svg{display:block;min-width:860px;width:100%;height:auto}
+.flowwrap text{font-family:var(--body)}
+.edge{fill:none;stroke:var(--bad);stroke-linecap:round}
+.edgehit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.node rect{stroke:var(--line);stroke-width:1}
+.node{cursor:pointer}
+.node.sel rect{stroke:var(--accent2);stroke-width:3}
+.dim{opacity:.12}
+.dumb{display:flex;flex-direction:column;gap:5px}
+.db{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:12.5px}
+.db .tr{position:relative;height:18px}
+.db .tr::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.db .ln{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:color-mix(in srgb,var(--bad) 40%,var(--panel2));border-radius:2px}
+.db .dt{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--panel)}
+.db .dP{background:var(--muted)}.db .dF{background:var(--bad)}
+.db .vv{font-family:var(--mono);font-size:12px;text-align:right}
+.axis{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) 120px;gap:10px;font-size:10.5px;color:var(--muted)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.insight{border-left:3px solid var(--accent);background:var(--panel2);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13px;margin:10px 0}
+.insight b{color:var(--ink)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:300px;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{font-weight:600}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent2);border-radius:50%;margin:0 auto 10px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:600px){.row{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 52px}.db,.axis{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 84px}select{max-width:150px}}
+@media print{.bar,nav.jump,.btn{display:none}section.card{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="/assets/motion.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="/analysis/">← My Analysis</a></div>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Eurotex Group · Time &amp; Action</div>
+      <h1>TNA Performance Dashboard</h1>
+      <p class="sub">On-time performance of every TNA milestone, by department, task, month and merchandising team leader, plus how one late task pushes the next ones late.</p>
+    </div>
+    <div class="meta">
+      <span class="tag live" id="live"><i></i><span id="liveTxt">Loading…</span></span>
+      <button class="btn" id="reload" type="button">↻ Refresh</button>
+    </div>
+  </header>
+
+  <div class="bar" id="filters" hidden>
+    <div class="f"><span class="lbl">TNA month</span><select id="fMonth"></select></div>
+    <div class="f"><span class="lbl">Unit</span><select id="fUnit"></select></div>
+    <div class="f"><span class="lbl">MM team leader</span><select id="fTL"></select></div>
+    <div class="f"><span class="lbl">Buyer</span><select id="fBuyer"></select></div>
+    <button class="btn" id="clear" type="button">Clear</button>
+  </div>
+
+  <div id="loading" class="loading"><div class="spin"></div>Reading the TNA sheet (about 50,000 rows)…</div>
+
+  <div id="app" hidden>
+    <nav class="jump" aria-label="Sections">
+      <a href="#dept">Department</a><a href="#task">Task</a><a href="#month">Month</a><a href="#tl">Team leader</a><a href="#cascade" class="hot">Cascade failure</a><a href="#tables">Tables</a>
+    </nav>
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card" id="dept">
+      <div class="hd"><div><h2>Department-wise performance</h2>
+        <p class="note">Share of due tasks done on or before the TNA date. "Overdue" = failed and still not done. "Own-fault OTP" counts only failures that started in that department, leaving out tasks that were late because an earlier task was late.</p></div></div>
+      <div class="legend"><span><i class="sw sP"></i>Pass</span><span><i class="sw sF"></i>Fail (done late)</span><span><i class="sw sO"></i>Fail &amp; still pending</span></div>
+      <div class="rows" id="deptRows"></div>
+      <div class="tw"><table id="deptTbl"></table></div>
+    </section>
+
+    <section class="card" id="task">
+      <div class="hd"><div><h2>Task-wise performance</h2>
+        <p class="note">Every TNA milestone in sequence. Avg delay = average days late across failed tasks.</p></div>
+        <div class="seg" id="taskSort"><button type="button" data-v="seq" aria-pressed="true">TNA sequence</button><button type="button" data-v="worst" aria-pressed="false">Worst first</button></div></div>
+      <div class="legend"><span><i class="sw sP"></i>Pass</span><span><i class="sw sF"></i>Fail</span><span><i class="sw sO"></i>Fail &amp; still pending</span></div>
+      <div class="rows" id="taskRows"></div>
+    </section>
+
+    <section class="card" id="month">
+      <div class="hd"><div><h2>Month-wise performance</h2>
+        <p class="note">On-time % by TNA month (tasks still "In Hand" are not yet due and are left out).</p></div></div>
+      <div id="monthCols"></div>
+      <h3>Department × month, on-time %</h3>
+      <div class="tw" style="border:0"><table class="hm" id="dmHm"></table></div>
+    </section>
+
+    <section class="card" id="tl">
+      <div class="hd"><div><h2>Merchandising team leader performance</h2>
+        <p class="note">All TNA tasks on each team leader's orders. "Merchandising tasks" = only the tasks the merchandising team itself owns (booking, lab dip, PP sample, accessories, production file).</p></div>
+        <div class="seg" id="tlScope"><button type="button" data-v="all" aria-pressed="true">All tasks</button><button type="button" data-v="merch" aria-pressed="false">Merchandising tasks</button></div></div>
+      <div class="tls" id="tlCards"></div>
+      <h3>Team leader × month, on-time %</h3>
+      <div class="tw" style="border:0"><table class="hm" id="tlHm"></table></div>
+    </section>
+
+    <section class="card" id="cascade" style="border-color:var(--bad)">
+      <div class="hd"><div><h2>Cascade failure: one late task makes the next ones late</h2>
+        <p class="note">Each job's tasks are linked to the tasks they wait for (e.g. Yarn Rcv → Grey Rcv → Finish Fabric → PCD → Sewing → Ex-Factory). A failed task is a <b>root failure</b> if everything before it was on time, and a <b>knock-on failure</b> if a task it waits for had already failed.</p></div></div>
+      <div class="cas-kpi" id="casKpi"></div>
+      <div class="insight" id="casInsight"></div>
+
+      <h3>TNA failure flow</h3>
+      <p class="note">Boxes are tasks, coloured by fail rate. Red links show how often a late task was followed by a late next task; thicker = more jobs. Tap a box to highlight its chain; tap a link for the numbers.</p>
+      <div class="flowwrap"><svg id="flow" role="img" aria-label="TNA dependency flow with failure rates"></svg></div>
+
+      <div class="grid2" style="margin-top:6px">
+        <div>
+          <h3>Fail rate: when the earlier task was on time vs late</h3>
+          <div class="legend"><span><i class="sw" style="background:var(--muted);border-radius:50%"></i>Earlier task(s) on time</span><span><i class="sw sF" style="border-radius:50%"></i>An earlier task failed</span></div>
+          <div class="axis"><div></div><div><span>0%</span><span>50%</span><span>100%</span></div><div></div></div>
+          <div class="dumb" id="dumb"></div>
+        </div>
+        <div>
+          <h3>Root vs knock-on failures by department</h3>
+          <div class="legend"><span><i class="sw sF"></i>Root failure (own)</span><span><i class="sw sK"></i>Knock-on (inherited)</span></div>
+          <div class="rows" id="rkRows"></div>
+          <h3 style="margin-top:22px">Where did the chain start?</h3>
+          <div class="seg" id="tgtSel" style="margin-bottom:8px"></div>
+          <p class="note" id="originNote" style="margin-top:0"></p>
+          <div class="rows" id="originRows"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="tables">
+      <h2>Task detail table</h2>
+      <p class="note">Same filters as above.</p>
+      <div class="tw"><table id="taskTbl"></table></div>
+    </section>
+
+    <footer>Source: "TNA Performance" Google Sheet (published), read live each time the page opens and every 10 minutes. Built by Tahmidur Rahman, IE &amp; Planning.</footer>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const CFG=window.TNA_CONFIG, DEP=window.TNA_DEPENDS;
+const ORDER=["Fabrics Booking Release","PP Sample Booking Rcv","LC Opening (Imported Fabric)","Acc Booking","Yarn Rcv Start","Lab Submission","Yarn Rcv End","Grey Receive Start","Grey Receive End","PP Fabrics Rcv","Lab dip Approval","Imported Fabrics Recieve","Fin Fabric Delivery Start (Local)","PP Sample Send","Fin Fabric Delivery End (Local)","Sewing Acc. Inhouse","Finishing Acc. Inhouse","PP Sample & Production File","PP Meeting","PCD","Print/Emb. Start","Sewing Start","Print/Emb. End","Sewing End","Final Inspection","Ex-Factory Date"];
+const SHORT={"Fabrics Booking Release":"Fabric Booking","PP Sample Booking Rcv":"PP Sample Booking","LC Opening (Imported Fabric)":"LC Opening","Acc Booking":"Acc Booking","Yarn Rcv Start":"Yarn Rcv Start","Lab Submission":"Lab Submission","Yarn Rcv End":"Yarn Rcv End","Grey Receive Start":"Grey Rcv Start","Grey Receive End":"Grey Rcv End","PP Fabrics Rcv":"PP Fabric Rcv","Lab dip Approval":"Lab Dip Approval","Imported Fabrics Recieve":"Imported Fab Rcv","Fin Fabric Delivery Start (Local)":"Fin Fabric Start","PP Sample Send":"PP Sample Send","Fin Fabric Delivery End (Local)":"Fin Fabric End","Sewing Acc. Inhouse":"Sewing Acc In","Finishing Acc. Inhouse":"Finishing Acc In","PP Sample & Production File":"PP Sample & File","PP Meeting":"PP Meeting","PCD":"PCD","Print/Emb. Start":"Print/Emb Start","Sewing Start":"Sewing Start","Print/Emb. End":"Print/Emb End","Sewing End":"Sewing End","Final Inspection":"Final Inspection","Ex-Factory Date":"Ex-Factory"};
+const sh=t=>SHORT[t]||t;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const pc=(a,b)=>b?a/b*100:null;
+const pcs=v=>v==null?"–":(v<10&&v>0?v.toFixed(1):Math.round(v))+"%";
+const rag=v=>v==null?"":v>=CFG.good?"rg":v>=CFG.ok?"ra":"rr";
+const ragSpan=v=>`<span class="rag ${rag(v)}">${pcs(v)}</span>`;
+const isF=s=>s==="F"||s==="O";
+const judged=s=>s==="P"||s==="F"||s==="O";
+
+let ALL=[], TASKS=[], MONTHS=[], state={month:"",unit:"",tl:"",buyer:"",taskSort:"seq",tlScope:"all",target:"Ex-Factory Date",sel:null};
+
+/* ---------- load ---------- */
+function parseCSV(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"){row.push(f.replace(/\r$/,""));rows.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows}
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function monthKey(m){const x=/^([A-Za-z]{3})[a-z]*[-\s']*(\d{2,4})$/.exec(m.trim());if(!x)return 9e9;let y=+x[2];if(y<100)y+=2000;return y*12+(MON[x[1].toLowerCase()]??0)}
+function stCode(s){s=s.trim().toLowerCase();if(s==="pass")return"P";if(s.startsWith("fail")&&s.includes("pending"))return"O";if(s.startsWith("fail"))return"F";if(s.includes("hand"))return"H";return"?"}
+function cleanDept(d){d=d.trim().replace(/\s+/g," ");if(/^lab/i.test(d))return"Lab";return d}
+
+async function fetchCSV(){
+  const t=Date.now(),g=CFG.gid!=null?`gid=${CFG.gid}&single=true&`:"";
+  const u=`https://docs.google.com/spreadsheets/d/e/${CFG.publishId}/pub?${g}output=csv&t=${t}`;
+  const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+  const txt=await r.text();if(/^\s*</.test(txt))throw new Error("sheet is not published");return txt}
+
+function build(txt){
+  const rows=parseCSV(txt);
+  const hi=rows.findIndex(r=>r.some(c=>c.trim().toLowerCase()==="task")&&r.some(c=>c.trim().toLowerCase()==="status"));
+  if(hi<0)throw new Error("header row (Task / Status) not found");
+  const H=rows[hi].map(h=>h.trim().toLowerCase().replace(/\s+/g," "));
+  const col=(...names)=>{for(const n of names){const i=H.indexOf(n);if(i>=0)return i}for(const n of names){const i=H.findIndex(h=>h.startsWith(n));if(i>=0)return i}return -1};
+  const C={task:col("task"),buyer:col("buyer"),po:col("po"),job:col("job"),unit:col("company","unit"),tna:col("tna"),act:col("actual"),dev:col("deviation"),st:col("status"),dept:col("resposible department","responsible department","resposible","responsible"),tl:col("mm team leader","team leader"),mon:col("tna month","month")};
+  const out=[];
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i];const t=(r[C.task]||"").trim();if(!t)continue;
+    const s=stCode(r[C.st]||"");if(s==="?")continue;
+    const dv=parseFloat(r[C.dev]);
+    out.push({t,b:(r[C.buyer]||"").trim(),j:(r[C.job]||"").trim()||("row"+i),u:(r[C.unit]||"").trim(),s,dev:isNaN(dv)?0:dv,
+      d:cleanDept(r[C.dept]||"—"),tl:(r[C.tl]||"").trim()||"—",m:(r[C.mon]||"").trim()||"—",tna:(r[C.tna]||"").trim()})}
+  /* job map + cascade flags (job-level, independent of filters) */
+  const J=new Map();out.forEach(r=>{let j=J.get(r.j);if(!j){j={};J.set(r.j,j)}j[r.t]=r;r.job=j});
+  out.forEach(r=>{const ps=(DEP[r.t]||[]).map(p=>r.job[p]).filter(x=>x&&judged(x.s));
+    r.up=ps.length?(ps.some(x=>isF(x.s))?"F":"P"):null;r.knock=isF(r.s)&&r.up==="F"});
+  return out}
+
+async function load(first){
+  $("liveTxt").textContent=first?"Loading…":"Refreshing…";
+  try{const txt=await fetchCSV();ALL=build(txt);
+    TASKS=[...ORDER.filter(t=>ALL.some(r=>r.t===t)),...[...new Set(ALL.map(r=>r.t))].filter(t=>!ORDER.includes(t))];
+    MONTHS=[...new Set(ALL.map(r=>r.m))].sort((a,b)=>monthKey(a)-monthKey(b));
+    fillFilters();render();
+    $("live").classList.remove("err");
+    $("liveTxt").textContent="Live · "+fmt(ALL.length)+" tasks · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    $("loading").hidden=true;$("app").hidden=false;$("filters").hidden=false;
+  }catch(e){console.error(e);$("live").classList.add("err");$("liveTxt").textContent="Could not read sheet: "+e.message;
+    if(first)$("loading").innerHTML="Could not read the TNA sheet ("+esc(e.message)+"). Check that it is still published to the web, then refresh."}}
+
+/* ---------- filters ---------- */
+function opts(sel,vals,all,cur){sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option${v===cur?" selected":""}>${esc(v)}</option>`).join("")}
+function fillFilters(){
+  opts($("fMonth"),MONTHS,"All months",state.month);
+  opts($("fUnit"),[...new Set(ALL.map(r=>r.u))].sort(),"All units",state.unit);
+  opts($("fTL"),[...new Set(ALL.map(r=>r.tl))].sort(),"All team leaders",state.tl);
+  opts($("fBuyer"),[...new Set(ALL.map(r=>r.b))].sort(),"All buyers",state.buyer)}
+const rowsF=(ignoreMonth)=>ALL.filter(r=>(ignoreMonth||!state.month||r.m===state.month)&&(!state.unit||r.u===state.unit)&&(!state.tl||r.tl===state.tl)&&(!state.buyer||r.b===state.buyer));
+for(const [id,k] of [["fMonth","month"],["fUnit","unit"],["fTL","tl"],["fBuyer","buyer"]])$(id).addEventListener("change",e=>{state[k]=e.target.value;render()});
+$("clear").onclick=()=>{state.month=state.unit=state.tl=state.buyer="";fillFilters();render()};
+$("reload").onclick=()=>load(false);
+function seg(id,key){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state[key]=b.dataset.v;
+  [...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()})}
+seg("taskSort","taskSort");seg("tlScope","tlScope");seg("tgtSel","target");
+
+/* ---------- aggregation ---------- */
+function agg(rs){const a={P:0,F:0,O:0,H:0,late:0,root:0,knock:0};
+  rs.forEach(r=>{a[r.s]++;if(isF(r.s)){a.late+=-r.dev;r.knock?a.knock++:a.root++}});
+  a.due=a.P+a.F+a.O;a.fail=a.F+a.O;a.otp=pc(a.P,a.due);a.own=pc(a.P,a.P+a.root);a.avgLate=a.fail?a.late/a.fail:null;return a}
+function group(rs,key){const m=new Map();rs.forEach(r=>{const k=typeof key==="function"?key(r):r[key];if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return m}
+const tipStack=(name,a)=>`<b>${esc(name)}</b><br>On-time ${pcs(a.otp)} of ${fmt(a.due)} due<br>Pass ${fmt(a.P)} · Fail ${fmt(a.F)} · Still pending ${fmt(a.O)}<br>In hand (not yet due) ${fmt(a.H)}${a.avgLate!=null?`<br>Avg delay ${a.avgLate.toFixed(1)} days`:""}`;
+function stackRow(name,sub,a){
+  const seg=(c,v)=>v?`<i class="b${c}" style="flex:${v}"></i>`:"";
+  return `<div class="row" data-tip="${esc(tipStack(name,a))}"><div class="nm" title="${esc(name)}">${esc(name)}${sub?`<small>${esc(sub)}</small>`:""}</div>
+  <div class="stack">${seg("P",a.P)}${seg("F",a.F)}${seg("O",a.O)}</div><div class="pc">${ragSpan(a.otp)}</div></div>`}
+
+/* ---------- render ---------- */
+function render(){
+  const R=rowsF(false), A=agg(R);
+  /* KPIs */
+  $("kpis").innerHTML=[
+    ["On-time %",`<span style="color:var(--${A.otp>=CFG.good?"good":A.otp>=CFG.ok?"warn":"bad"})">${pcs(A.otp)}</span>`,`${fmt(A.P)} of ${fmt(A.due)} due tasks`],
+    ["Failed",fmt(A.fail),`${fmt(A.F)} done late · ${fmt(A.O)} still pending`],
+    ["Avg delay",A.avgLate!=null?A.avgLate.toFixed(1)+" d":"–","per failed task"],
+    ["In hand",fmt(A.H),"not yet due"],
+    ["Knock-on share",pcs(pc(A.knock,A.fail)),`${fmt(A.knock)} fails caused by an earlier late task`,true],
+    ["Own-fault OTP",pcs(A.own),"if inherited delays are excused"]
+  ].map(([k,v,s,h])=>`<div class="kpi${h?" hero":""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+
+  /* Department */
+  const DG=[...group(R,"d")].map(([d,rs])=>[d,agg(rs)]).filter(x=>x[1].due).sort((a,b)=>a[1].otp-b[1].otp);
+  $("deptRows").innerHTML=DG.map(([d,a])=>stackRow(d,fmt(a.due)+" due",a)).join("");
+  $("deptTbl").innerHTML=`<thead><tr><th>Department</th><th>Due</th><th>Pass</th><th>Fail</th><th>Still pending</th><th>On-time %</th><th>Avg delay (d)</th><th>Root fails</th><th>Knock-on fails</th><th>Own-fault OTP</th></tr></thead><tbody>`+
+    DG.map(([d,a])=>`<tr><td>${esc(d)}</td><td>${fmt(a.due)}</td><td>${fmt(a.P)}</td><td>${fmt(a.F)}</td><td>${fmt(a.O)}</td><td>${ragSpan(a.otp)}</td><td>${a.avgLate!=null?a.avgLate.toFixed(1):"–"}</td><td>${fmt(a.root)}</td><td>${fmt(a.knock)}</td><td>${ragSpan(a.own)}</td></tr>`).join("")+
+    `</tbody><tfoot><tr><td>Total</td><td>${fmt(A.due)}</td><td>${fmt(A.P)}</td><td>${fmt(A.F)}</td><td>${fmt(A.O)}</td><td>${pcs(A.otp)}</td><td>${A.avgLate!=null?A.avgLate.toFixed(1):"–"}</td><td>${fmt(A.root)}</td><td>${fmt(A.knock)}</td><td>${pcs(A.own)}</td></tr></tfoot>`;
+
+  /* Task */
+  const TG=group(R,"t");let TL=TASKS.filter(t=>TG.has(t)).map(t=>{const rs=TG.get(t);return [t,agg(rs),rs[0].d]}).filter(x=>x[1].due);
+  if(state.taskSort==="worst")TL.sort((a,b)=>a[1].otp-b[1].otp);
+  $("taskRows").innerHTML=TL.map(([t,a,d])=>stackRow(t,d+(a.avgLate!=null?" · avg "+a.avgLate.toFixed(1)+" d late":""),a)).join("");
+  $("taskTbl").innerHTML=`<thead><tr><th>Task</th><th>Department</th><th>Due</th><th>Pass</th><th>Fail</th><th>Still pending</th><th>In hand</th><th>On-time %</th><th>Avg delay (d)</th><th>Root fails</th><th>Knock-on fails</th></tr></thead><tbody>`+
+    TASKS.filter(t=>TG.has(t)).map(t=>{const a=agg(TG.get(t));return `<tr><td>${esc(t)}</td><td style="text-align:left">${esc(TG.get(t)[0].d)}</td><td>${fmt(a.due)}</td><td>${fmt(a.P)}</td><td>${fmt(a.F)}</td><td>${fmt(a.O)}</td><td>${fmt(a.H)}</td><td>${ragSpan(a.otp)}</td><td>${a.avgLate!=null?a.avgLate.toFixed(1):"–"}</td><td>${fmt(a.root)}</td><td>${fmt(a.knock)}</td></tr>`}).join("")+`</tbody>`;
+
+  /* Month (ignores month filter so the trend stays visible) */
+  const RM=rowsF(true),MG=group(RM,"m");
+  const ms=MONTHS.filter(m=>MG.has(m)).map(m=>[m,agg(MG.get(m))]);
+  let cols=`<div class="cols">`+[25,50,75,100].map(g=>`<div class="gl" style="bottom:${g*0.8}%"><span>${g}%</span></div>`).join("");
+  cols+=ms.map(([m,a])=>{const v=a.otp;const sel=state.month&&state.month!==m;
+    return `<div class="c" data-tip="${esc(tipStack(m,a))}" style="${sel?"opacity:.35":""}"><b>${v==null?"–":pcs(v)}</b><i style="height:${(v||0)*0.8}%;background:var(--${v==null?"hold":v>=CFG.good?"good":v>=CFG.ok?"warn":"bad"})"></i></div>`}).join("")+`</div>`;
+  cols+=`<div class="xl">${ms.map(([m])=>`<span>${esc(m.replace(/-20(\d\d)$/," ’$1"))}</span>`).join("")}</div>`;
+  $("monthCols").innerHTML=cols;
+  heat($("dmHm"),RM,"d",ms.map(x=>x[0]),"Department");
+
+  /* Team leaders */
+  const scope=rs=>state.tlScope==="merch"?rs.filter(r=>/merchandising/i.test(r.d)):rs;
+  const TLG=[...group(scope(R),"tl")].map(([n,rs])=>[n,agg(rs),agg(rs.filter(r=>/merchandising/i.test(r.d)))]).filter(x=>x[1].due).sort((a,b)=>b[1].otp-a[1].otp);
+  $("tlCards").innerHTML=TLG.map(([n,a,mA])=>`<div class="tl" data-tip="${esc(tipStack(n,a))}"><div class="n">${esc(n)}</div>
+    <div class="big" style="color:var(--${a.otp>=CFG.good?"good":a.otp>=CFG.ok?"warn":"bad"})">${pcs(a.otp)}</div>
+    <div class="stack" style="height:10px">${a.P?`<i class="bP" style="flex:${a.P}"></i>`:""}${a.F?`<i class="bF" style="flex:${a.F}"></i>`:""}${a.O?`<i class="bO" style="flex:${a.O}"></i>`:""}</div>
+    <dl><dt>Due tasks</dt><dd>${fmt(a.due)}</dd><dt>Merchandising tasks OTP</dt><dd>${pcs(mA.otp)}</dd><dt>Still pending</dt><dd>${fmt(a.O)}</dd><dt>Avg delay</dt><dd>${a.avgLate!=null?a.avgLate.toFixed(1)+" d":"–"}</dd><dt>Own-fault OTP</dt><dd>${pcs(a.own)}</dd></dl></div>`).join("");
+  heat($("tlHm"),scope(RM),"tl",ms.map(x=>x[0]),"Team leader");
+
+  cascade(R);
+}
+
+function heat(el,rs,key,months,label){
+  const G=group(rs,r=>r[key]+"\u0000"+r.m),names=[...new Set(rs.map(r=>r[key]))].sort();
+  const tot=new Map([...group(rs,key)].map(([k,v])=>[k,agg(v)]));
+  names.sort((a,b)=>(tot.get(a).otp??0)-(tot.get(b).otp??0));
+  el.innerHTML=`<thead><tr><th>${label}</th>${months.map(m=>`<th>${esc(m.replace(/-20(\d\d)$/," ’$1"))}</th>`).join("")}<th>All</th></tr></thead><tbody>`+
+   names.filter(n=>tot.get(n).due).map(n=>`<tr><td>${esc(n)}</td>${months.map(m=>{const g=G.get(n+"\u0000"+m);const a=g?agg(g):null;
+     if(!a||!a.due)return `<td class="na">–</td>`;const c=rag(a.otp);
+     return `<td class="${c}" data-tip="${esc(tipStack(n+" · "+m,a))}" style="${state.month&&state.month!==m?"opacity:.4":""}">${pcs(a.otp)}</td>`}).join("")}
+     <td class="${rag(tot.get(n).otp)}">${pcs(tot.get(n).otp)}</td></tr>`).join("")+"</tbody>"}
+
+/* ---------- cascade ---------- */
+function levels(){const L={};const lv=t=>{if(L[t]!=null)return L[t];L[t]=0;const ps=(DEP[t]||[]).filter(p=>TASKS.includes(p));L[t]=ps.length?Math.max(...ps.map(lv))+1:0;return L[t]};TASKS.forEach(lv);return L}
+function cascade(R){
+  const F=R.filter(r=>isF(r.s)),knock=F.filter(r=>r.knock).length,root=F.length-knock;
+  /* conditional fail rates */
+  const cond=TASKS.filter(t=>DEP[t]).map(t=>{let uf=0,ufF=0,up=0,upF=0;R.forEach(r=>{if(r.t!==t||!judged(r.s)||!r.up)return;if(r.up==="F"){uf++;if(isF(r.s))ufF++}else{up++;if(isF(r.s))upF++}});
+    return {t,uf,up,a:pc(ufF,uf),b:pc(upF,up)}}).filter(x=>x.uf+x.up>0);
+  let UF=0,UFF=0,UP=0,UPF=0;R.forEach(r=>{if(!judged(r.s)||!r.up)return;if(r.up==="F"){UF++;if(isF(r.s))UFF++}else{UP++;if(isF(r.s))UPF++}});
+  const pa=pc(UFF,UF),pb=pc(UPF,UP);
+  /* ex-factory chain */
+  const ex=R.filter(r=>r.t==="Ex-Factory Date"&&isF(r.s)),exK=ex.filter(r=>r.knock).length;
+  $("casKpi").innerHTML=[
+    ["Knock-on failures",pcs(pc(knock,F.length)),`${fmt(knock)} of ${fmt(F.length)} failed tasks`],
+    ["Root failures",fmt(root),"failed even though earlier tasks were on time"],
+    ["Fail rate after a late task",pcs(pa),`vs ${pcs(pb)} when earlier tasks were on time`],
+    ["Late Ex-Factory caused upstream",pcs(pc(exK,ex.length)),`${fmt(exK)} of ${fmt(ex.length)} late shipments`]
+  ].map(([k,v,s],i)=>`<div class="kpi${i===0?" hero":""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  const lift=pa!=null&&pb?pa/pb:null;
+  const worst=[...cond].filter(c=>c.uf>=20&&c.a!=null&&c.b!=null).sort((x,y)=>(y.a-y.b)-(x.a-x.b)).slice(0,3);
+  /* departments by root share */
+  const RD=[...group(F,"d")].map(([d,rs])=>[d,rs.filter(r=>!r.knock).length,rs.length]).sort((a,b)=>b[1]-a[1]);
+  $("casInsight").innerHTML=F.length?`<b>${pcs(pc(knock,F.length))} of all failures are knock-on.</b> Once a task is late, the next task fails <b>${pa!=null?Math.round(pa):"–"}%</b> of the time, against <b>${pb!=null?Math.round(pb):"–"}%</b> when everything before it was on time${lift?` (${lift.toFixed(1)}× more likely)`:""}. `+
+    (worst.length?`The strongest knock-on links are ${worst.map(w=>`<b>${esc(sh(w.t))}</b> (${Math.round(w.b)}% → ${Math.round(w.a)}%)`).join(", ")}. `:"")+
+    (RD.length?`Most root failures start in <b>${esc(RD[0][0])}</b> (${fmt(RD[0][1])} of ${fmt(root)}), so fixing those first stops the chain before it reaches sewing and shipment.`:""):"No failures for this selection.";
+
+  /* dumbbell */
+  $("dumb").innerHTML=cond.map(c=>{const a=c.a??0,b=c.b??0,lo=Math.min(a,b),hi=Math.max(a,b);
+    const tip=`<b>${esc(c.t)}</b><br>Earlier task(s) on time: ${pcs(c.b)} failed (${fmt(c.up)} jobs)<br>An earlier task failed: ${pcs(c.a)} failed (${fmt(c.uf)} jobs)<br>Waits for: ${esc(DEP[c.t].map(sh).join(", "))}`;
+    return `<div class="db" data-tip="${esc(tip)}"><div class="nm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sh(c.t))}</div>
+    <div class="tr"><div class="ln" style="left:${lo}%;width:${hi-lo}%"></div>${c.up?`<div class="dt dP" style="left:${b}%"></div>`:""}${c.uf?`<div class="dt dF" style="left:${a}%"></div>`:""}</div>
+    <div class="vv">${pcs(c.b)} → <b style="color:var(--bad)">${pcs(c.a)}</b></div></div>`}).join("");
+
+  /* root vs knock by dept */
+  const mx=Math.max(1,...RD.map(x=>x[2]));
+  $("rkRows").innerHTML=RD.map(([d,r,n])=>`<div class="row" data-tip="${esc(`<b>${esc(d)}</b><br>Root (own) failures: ${fmt(r)}<br>Knock-on (inherited): ${fmt(n-r)}<br>${pcs(pc(n-r,n))} of this department's failures came from an earlier late task`)}">
+    <div class="nm">${esc(d)}<small>${fmt(n)} fails</small></div>
+    <div><div class="stack" style="width:${n/mx*100}%">${r?`<i class="bF" style="flex:${r}"></i>`:""}${n-r?`<i class="bK" style="flex:${n-r}"></i>`:""}</div></div>
+    <div class="pc">${pcs(pc(n-r,n))}</div></div>`).join("")+`<div class="note" style="margin-top:4px">Right-hand figure = share of that department's failures that were inherited.</div>`;
+
+  /* origin trace */
+  const targets=["Ex-Factory Date","Sewing Start","PCD","Final Inspection"].filter(t=>TASKS.includes(t));
+  if(!targets.includes(state.target))state.target=targets[0];
+  $("tgtSel").innerHTML=targets.map(t=>`<button type="button" data-v="${esc(t)}" aria-pressed="${t===state.target}">${esc(sh(t))}</button>`).join("");
+  const TF=R.filter(r=>r.t===state.target&&isF(r.s)),cnt=new Map();
+  const rootsOf=(job,t,seen)=>{const ps=(DEP[t]||[]).filter(p=>job[p]&&isF(job[p].s)&&!seen.has(p));if(!ps.length)return [t];ps.forEach(p=>seen.add(p));return ps.flatMap(p=>rootsOf(job,p,seen))};
+  TF.forEach(r=>{new Set(rootsOf(r.job,r.t,new Set())).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1))});
+  const OR=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,10),omx=Math.max(1,...OR.map(x=>x[1]));
+  $("originNote").innerHTML=TF.length?`For the <b>${fmt(TF.length)}</b> late <b>${esc(sh(state.target))}</b> tasks, the first late task in the chain was… (one job can have more than one starting point)`:"No late tasks for this selection.";
+  $("originRows").innerHTML=OR.map(([t,n])=>{const d=(ALL.find(r=>r.t===t)||{}).d||"";const self=t===state.target;
+    return `<div class="row" data-tip="${esc(`<b>${esc(t)}</b> (${esc(d)})<br>Started the delay chain in ${fmt(n)} of ${fmt(TF.length)} late ${esc(sh(state.target))} jobs${self?"<br>(failed on its own, everything before was on time)":""}`)}">
+    <div class="nm">${esc(self?sh(t)+" itself":sh(t))}<small>${esc(d)}</small></div>
+    <div><div class="stack" style="width:${n/omx*100}%"><i class="${self?"bO":"bF"}" style="flex:1"></i></div></div><div class="pc">${pcs(pc(n,TF.length))}</div></div>`}).join("");
+
+  flow(R);
+}
+
+function flow(R){
+  const L=levels(),byL={};TASKS.forEach(t=>(byL[L[t]]=byL[L[t]]||[]).push(t));
+  const NW=128,NH=44,GX=14,GY=40,PAD=16,maxN=Math.max(...Object.values(byL).map(x=>x.length));
+  const W=Math.max(860,maxN*(NW+GX)+PAD*2),nl=Object.keys(byL).length,H=PAD*2+nl*NH+(nl-1)*GY;
+  const pos={};Object.entries(byL).forEach(([l,ts])=>{const rw=ts.length*NW+(ts.length-1)*GX,x0=(W-rw)/2;ts.forEach((t,i)=>pos[t]={x:x0+i*(NW+GX),y:PAD+l*(NH+GY)})});
+  const TG=group(R,"t"),st={};TASKS.forEach(t=>{const a=agg(TG.get(t)||[]);st[t]=a});
+  /* edges */
+  const E=[];TASKS.forEach(t=>(DEP[t]||[]).forEach(p=>{if(!pos[p])return;let ff=0,fp=0,pf=0,pp=0;(TG.get(t)||[]).forEach(r=>{const u=r.job[p];if(!u||!judged(u.s)||!judged(r.s))return;
+    if(isF(u.s)){isF(r.s)?ff++:fp++}else{isF(r.s)?pf++:pp++}});E.push({p,t,ff,fp,pf,pp})}));
+  const emx=Math.max(1,...E.map(e=>e.ff)),sel=state.sel;
+  const chain=new Set();if(sel){const up=t=>{chain.add(t);(DEP[t]||[]).forEach(p=>!chain.has(p)&&up(p))};const dn=t=>{chain.add(t);TASKS.forEach(x=>(DEP[x]||[]).includes(t)&&!chain.has(x)&&dn(x))};up(sel);chain.delete(sel);dn(sel)}
+  let s=`<g>`;
+  E.forEach(e=>{const a=pos[e.p],b=pos[e.t],x1=a.x+NW/2,y1=a.y+NH,x2=b.x+NW/2,y2=b.y,my=(y1+y2)/2;
+    const d=`M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`,w=1+e.ff/emx*11,dim=sel&&!(chain.has(e.p)&&chain.has(e.t));
+    const nF=e.ff+e.fp,nP=e.pf+e.pp;
+    const tip=`<b>${esc(sh(e.p))} → ${esc(sh(e.t))}</b><br>${fmt(e.ff)} jobs: both late<br>When ${esc(sh(e.p))} was late (${fmt(nF)}), ${esc(sh(e.t))} was late ${pcs(pc(e.ff,nF))}<br>When ${esc(sh(e.p))} was on time (${fmt(nP)}), ${esc(sh(e.t))} was late ${pcs(pc(e.pf,nP))}`;
+    s+=`<path class="edge${dim?" dim":""}" d="${d}" stroke-width="${w.toFixed(1)}" stroke-opacity="${(.25+.55*e.ff/emx).toFixed(2)}"/><path class="edgehit" d="${d}" data-tip="${esc(tip)}"/>`});
+  s+=`</g><g>`;
+  TASKS.forEach(t=>{const p=pos[t],a=st[t],fr=a.due?pc(a.fail,a.due):0,dim=sel&&t!==sel&&!chain.has(t);
+    const fill=`color-mix(in srgb, var(--bad) ${Math.round(fr*0.85)}%, var(--panel))`,tc=fr>55?"#fff":"var(--ink)";
+    const tip=`<b>${esc(t)}</b><br>${esc((TG.get(t)||[{}])[0].d||"")}<br>Fail rate ${pcs(fr)} of ${fmt(a.due)} due<br>Root ${fmt(a.root)} · Knock-on ${fmt(a.knock)}<br><i>Tap to highlight its chain</i>`;
+    s+=`<g class="node${t===sel?" sel":""}${dim?" dim":""}" data-t="${esc(t)}" data-tip="${esc(tip)}" transform="translate(${p.x},${p.y})"><rect width="${NW}" height="${NH}" rx="9" style="fill:${fill}"/>
+      <text x="${NW/2}" y="18" text-anchor="middle" font-size="11.5" font-weight="600" style="fill:${tc}">${esc(sh(t))}</text>
+      <text x="${NW/2}" y="34" text-anchor="middle" font-size="10.5" style="fill:${tc};opacity:.85">${a.due?"fail "+pcs(fr):"no due tasks"}</text></g>`});
+  s+=`</g>`;
+  const svg=$("flow");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=s}
+$("flow").addEventListener("click",e=>{const g=e.target.closest(".node");if(!g)return;const t=g.dataset.t;state.sel=state.sel===t?null:t;flow(rowsF(false))});
+
+/* ---------- tooltip ---------- */
+const tip=$("tip");let tipEl=null;
+function showTip(el,x,y){tip.innerHTML=el.dataset.tip;tip.classList.add("on");const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.min(innerWidth-w-8,Math.max(8,x+14))+"px";tip.style.top=(y+h+20>innerHeight?y-h-12:y+16)+"px"}
+document.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;const el=e.target.closest("[data-tip]");if(el){tipEl=el;showTip(el,e.clientX,e.clientY)}else if(tipEl){tipEl=null;tip.classList.remove("on")}});
+document.addEventListener("click",e=>{const el=e.target.closest("[data-tip]");if(el&&matchMedia("(hover:none)").matches){showTip(el,e.clientX,e.clientY)}else if(!el)tip.classList.remove("on")});
+addEventListener("scroll",()=>{if(matchMedia("(hover:none)").matches)tip.classList.remove("on")},{passive:true});
+
+load(true);
+setInterval(()=>{if(!document.hidden)load(false)},CFG.refreshMinutes*60000);
+</script>
+<script src="/assets/motion.js" data-reveal="section.card" defer></script>
+</body>
+</html>
