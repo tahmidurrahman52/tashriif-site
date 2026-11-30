@@ -170,6 +170,32 @@ tfoot td{font-weight:700}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent2);border-radius:50%;margin:0 auto 10px;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 footer{color:var(--muted);font-size:12px;margin-top:24px}
+.ms{position:relative}
+.msb{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;min-width:130px;text-align:left;display:flex;justify-content:space-between;gap:8px}
+.msb[aria-expanded="true"],.msb.on{border-color:var(--accent2)}
+.msp{position:absolute;z-index:30;top:calc(100% + 4px);left:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(20,28,46,.18);padding:8px;min-width:220px}
+.msa{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.msa button{font:600 11.5px var(--body);border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;padding:3px 8px;cursor:pointer}
+.msl{max-height:260px;overflow:auto;display:flex;flex-direction:column}
+.msl label{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 4px;border-radius:6px;cursor:pointer}
+.msl label:hover{background:var(--panel2)}
+.msl label small{color:var(--muted);margin-left:auto;font-size:11px}
+.msh{font-size:11px;color:var(--muted);margin-top:6px}
+.click{cursor:pointer}.click:hover .nm{color:var(--accent2);text-decoration:underline}
+.go{color:var(--accent2);font-size:11px;margin-left:4px}
+#deptTbl tbody tr{cursor:pointer}
+.cols.wk{gap:3px;min-width:var(--mw,0)}.cols.wk .c b{font-size:9.5px;writing-mode:vertical-rl;transform:rotate(180deg);margin-bottom:3px}
+.xl.wk{gap:3px;min-width:var(--mw,0)}.xl.wk span{font-size:9.5px}
+.pscroll{overflow-x:auto}
+.hm td:first-child,.hm th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+#detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.dtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+#dSearch{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:220px;flex:1;max-width:360px}
+#dJobs td{text-align:left}#dJobs td.n{text-align:right}
+#dJobs td.cz{white-space:normal;min-width:220px;font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.pR{background:var(--bad-bg);color:var(--bad)}.pK{background:var(--warn-bg);color:var(--warn)}
+body.lock{overflow:hidden}
 @media(max-width:600px){.bar{position:static}.row{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 52px}.db,.axis{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 84px}select{max-width:150px}}
 @media print{.bar,nav.jump,.btn{display:none}section.card{break-inside:avoid}}
 </style>
@@ -191,7 +217,8 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
   </header>
 
   <div class="bar" id="filters" hidden>
-    <div class="f"><span class="lbl">TNA month</span><select id="fMonth"></select></div>
+    <div class="f"><span class="lbl">TNA month</span><div class="ms" id="msMonth"></div></div>
+    <div class="f"><span class="lbl">TNA week</span><div class="ms" id="msWeek"></div></div>
     <div class="f"><span class="lbl">Unit</span><select id="fUnit"></select></div>
     <div class="f"><span class="lbl">MM team leader</span><select id="fTL"></select></div>
     <div class="f"><span class="lbl">Buyer</span><select id="fBuyer"></select></div>
@@ -208,7 +235,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 
     <section class="card" id="dept">
       <div class="hd"><div><h2>Department-wise performance</h2>
-        <p class="note">Share of due tasks done on or before the TNA date. "Overdue" = failed and still not done. "Own-fault OTP" counts only failures that started in that department, leaving out tasks that were late because an earlier task was late.</p></div></div>
+        <p class="note">Share of due tasks done on or before the TNA date. "Overdue" = failed and still not done. <b>Adjusted OTP</b> leaves out knock-on fails (tasks that were late only because a task they wait for was already late), so it shows the department's performance on what it controlled. Tap a department for the job-level detail.</p></div></div>
       <div class="legend"><span><i class="sw sP"></i>Pass</span><span><i class="sw sF"></i>Fail (done late)</span><span><i class="sw sO"></i>Fail &amp; still pending</span></div>
       <div class="rows" id="deptRows"></div>
       <div class="tw"><table id="deptTbl"></table></div>
@@ -223,10 +250,11 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
     </section>
 
     <section class="card" id="month">
-      <div class="hd"><div><h2>Month-wise performance</h2>
-        <p class="note">On-time % by TNA month (tasks still "In Hand" are not yet due and are left out).</p></div></div>
+      <div class="hd"><div><h2>Month / week-wise performance</h2>
+        <p class="note">On-time % by TNA month or week (tasks still "In Hand" are not yet due and are left out). Weeks run Saturday to Friday.</p></div>
+        <div class="seg" id="perSel"><button type="button" data-v="m" aria-pressed="true">Month</button><button type="button" data-v="w" aria-pressed="false">Week</button></div></div>
       <div id="monthCols"></div>
-      <h3>Department × month, on-time %</h3>
+      <h3 id="dmTitle">Department × month, on-time %</h3>
       <div class="tw" style="border:0"><table class="hm" id="dmHm"></table></div>
     </section>
 
@@ -235,7 +263,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
         <p class="note">All TNA tasks on each team leader's orders. "Merchandising tasks" = only the tasks the merchandising team itself owns (booking, lab dip, PP sample, accessories, production file).</p></div>
         <div class="seg" id="tlScope"><button type="button" data-v="all" aria-pressed="true">All tasks</button><button type="button" data-v="merch" aria-pressed="false">Merchandising tasks</button></div></div>
       <div class="tls" id="tlCards"></div>
-      <h3>Team leader × month, on-time %</h3>
+      <h3 id="tlTitle">Team leader × month, on-time %</h3>
       <div class="tw" style="border:0"><table class="hm" id="tlHm"></table></div>
     </section>
 
@@ -258,6 +286,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
         </div>
         <div>
           <h3>Root vs knock-on failures by department</h3>
+          <p class="note" style="margin-top:0">Tap a department to open its full detail: by task, what caused the knock-on fails, and every failed job.</p>
           <div class="legend"><span><i class="sw sF"></i>Root failure (own)</span><span><i class="sw sK"></i>Knock-on (inherited)</span></div>
           <div class="rows" id="rkRows"></div>
           <h3 style="margin-top:22px">Where did the chain start?</h3>
@@ -277,6 +306,34 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
     <footer>Source: "TNA Performance" Google Sheet (published), read live each time the page opens and every 10 minutes. Built by Tahmidur Rahman, IE &amp; Planning.</footer>
   </div>
 </div>
+<div id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="wrap">
+    <div class="dtop">
+      <button class="btn" id="dBack" type="button">← Back to dashboard</button>
+      <div class="f"><span class="lbl">Department</span><select id="dDept"></select></div>
+    </div>
+    <div class="eyebrow">Root vs knock-on failure detail</div>
+    <h1 id="dTitle"></h1>
+    <p class="sub" id="dSub"></p>
+    <div class="kpis" id="dKpi" style="margin-top:14px"></div>
+    <div class="grid2">
+      <section class="card"><h2>By task</h2><p class="note">Fails of this department's tasks, split into root (own) and knock-on (inherited).</p><div class="tw"><table id="dTask"></table></div></section>
+      <section class="card"><h2>What caused the knock-on fails</h2><p class="note">The earlier late task that this department's task was waiting for (a fail can have more than one).</p><div class="rows" id="dCause"></div>
+        <h3>Where the delay chain started</h3><p class="note" style="margin-top:0">First late task in the chain, following knock-on fails back to their start.</p><div class="rows" id="dOrigin"></div></section>
+    </div>
+    <section class="card">
+      <div class="hd"><div><h2>Failed jobs</h2><p class="note" id="dJobNote"></p></div>
+        <div class="seg" id="dType"><button type="button" data-v="all" aria-pressed="true">All fails</button><button type="button" data-v="root" aria-pressed="false">Root</button><button type="button" data-v="knock" aria-pressed="false">Knock-on</button></div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px">
+        <input id="dSearch" type="search" placeholder="Search job, buyer, PO, task, TL…" aria-label="Search failed jobs">
+        <select id="dTaskF" aria-label="Task"></select>
+        <button class="btn" id="dCsv" type="button">⬇ Download CSV</button>
+      </div>
+      <div class="tw" style="max-height:70vh"><table id="dJobs"></table></div>
+      <div id="dMore" style="margin-top:8px"></div>
+    </section>
+  </div>
+</div>
 <div id="tip" role="tooltip"></div>
 
 <script>
@@ -294,7 +351,7 @@ const ragSpan=v=>`<span class="rag ${rag(v)}">${pcs(v)}</span>`;
 const isF=s=>s==="F"||s==="O";
 const judged=s=>s==="P"||s==="F"||s==="O";
 
-let ALL=[], TASKS=[], MONTHS=[], state={month:"",unit:"",tl:"",buyer:"",taskSort:"seq",tlScope:"all",target:"Ex-Factory Date",sel:null};
+let ALL=[], TASKS=[], MONTHS=[], WEEKS=[], WINFO={}, state={months:new Set(),weeks:new Set(),unit:"",tl:"",buyer:"",per:"m",taskSort:"seq",tlScope:"all",target:"Ex-Factory Date",sel:null,dType:"all",dQ:"",dTask:"",dLimit:300};
 
 /* ---------- load ---------- */
 function parseCSV(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
@@ -304,6 +361,13 @@ function parseCSV(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.lengt
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function monthKey(m){const x=/^([A-Za-z]{3})[a-z]*[-\s']*(\d{2,4})$/.exec(m.trim());if(!x)return 9e9;let y=+x[2];if(y<100)y+=2000;return y*12+(MON[x[1].toLowerCase()]??0)}
 function stCode(s){s=s.trim().toLowerCase();if(s==="pass")return"P";if(s.startsWith("fail")&&s.includes("pending"))return"O";if(s.startsWith("fail"))return"F";if(s.includes("hand"))return"H";return"?"}
+function parseDate(s){const x=/^(\d{1,2})[-\/ ]([A-Za-z]{3})[a-z]*[-\/ ](\d{2,4})$/.exec(s||"");if(!x)return null;let y=+x[3];if(y<100)y+=2000;const m=MON[x[2].toLowerCase()];return m==null?null:new Date(y,m,+x[1])}
+/* Weeks run Saturday–Friday; week 1 starts on the first Saturday of the year (matches the sheet's Week Number column). */
+const firstSat=y=>{const d=new Date(y,0,1);return new Date(y,0,1+((6-d.getDay()+7)%7))};
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function weekOf(dt){if(!dt)return {k:"—",n:0,y:0,l:"No date"};let y=dt.getFullYear(),fs=firstSat(y);if(dt<fs){y--;fs=firstSat(y)}
+  const n=Math.floor((dt-fs)/6048e5)+1,st=new Date(fs.getTime()+(n-1)*6048e5),en=new Date(st.getTime()+6*864e5);
+  return {k:y+"-W"+String(n).padStart(2,"0"),n,y,s:st,l:`W${n} · ${st.getDate()} ${MN[st.getMonth()]}–${en.getDate()} ${MN[en.getMonth()]}`}}
 function cleanDept(d){d=d.trim().replace(/\s+/g," ");if(/^lab/i.test(d))return"Lab";return d}
 
 async function fetchCSV(){
@@ -323,8 +387,9 @@ function build(txt){
   for(let i=hi+1;i<rows.length;i++){const r=rows[i];const t=(r[C.task]||"").trim();if(!t)continue;
     const s=stCode(r[C.st]||"");if(s==="?")continue;
     const dv=parseFloat(r[C.dev]);
-    out.push({t,b:(r[C.buyer]||"").trim(),j:(r[C.job]||"").trim()||("row"+i),u:(r[C.unit]||"").trim(),s,dev:isNaN(dv)?0:dv,
-      d:cleanDept(r[C.dept]||"—"),tl:(r[C.tl]||"").trim()||"—",m:(r[C.mon]||"").trim()||"—",tna:(r[C.tna]||"").trim()})}
+    const tna=(r[C.tna]||"").trim(),wk=weekOf(parseDate(tna));
+    out.push({t,b:(r[C.buyer]||"").trim(),po:(r[C.po]||"").trim(),j:(r[C.job]||"").trim()||("row"+i),u:(r[C.unit]||"").trim(),s,dev:isNaN(dv)?0:dv,
+      d:cleanDept(r[C.dept]||"—"),tl:(r[C.tl]||"").trim()||"—",m:(r[C.mon]||"").trim()||"—",tna,act:(r[C.act]||"").trim(),w:wk.k,wk})}
   /* job map + cascade flags (job-level, independent of filters) */
   const J=new Map();out.forEach(r=>{let j=J.get(r.j);if(!j){j={};J.set(r.j,j)}j[r.t]=r;r.job=j});
   out.forEach(r=>{const ps=(DEP[r.t]||[]).map(p=>r.job[p]).filter(x=>x&&judged(x.s));
@@ -336,7 +401,8 @@ async function load(first){
   try{const txt=await fetchCSV();ALL=build(txt);
     TASKS=[...ORDER.filter(t=>ALL.some(r=>r.t===t)),...[...new Set(ALL.map(r=>r.t))].filter(t=>!ORDER.includes(t))];
     MONTHS=[...new Set(ALL.map(r=>r.m))].sort((a,b)=>monthKey(a)-monthKey(b));
-    fillFilters();render();
+    WINFO={};ALL.forEach(r=>{WINFO[r.w]=r.wk});WEEKS=Object.keys(WINFO).filter(k=>k!=="—").sort();if(WINFO["—"])WEEKS.push("—");
+    fillFilters();render();routeDetail();
     $("live").classList.remove("err");
     $("liveTxt").textContent="Live · "+fmt(ALL.length)+" tasks · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     $("loading").hidden=true;$("app").hidden=false;$("filters").hidden=false;
@@ -346,17 +412,36 @@ async function load(first){
 /* ---------- filters ---------- */
 function opts(sel,vals,all,cur){sel.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option${v===cur?" selected":""}>${esc(v)}</option>`).join("")}
 function fillFilters(){
-  opts($("fMonth"),MONTHS,"All months",state.month);
+  multi("msMonth","months",MONTHS.map(m=>({v:m,l:m})),"All months","months");
+  multi("msWeek","weeks",WEEKS.map(w=>({v:w,l:WINFO[w].l})),"All weeks","weeks",true);
   opts($("fUnit"),[...new Set(ALL.map(r=>r.u))].sort(),"All units",state.unit);
   opts($("fTL"),[...new Set(ALL.map(r=>r.tl))].sort(),"All team leaders",state.tl);
   opts($("fBuyer"),[...new Set(ALL.map(r=>r.b))].sort(),"All buyers",state.buyer)}
-const rowsF=(ignoreMonth)=>ALL.filter(r=>(ignoreMonth||!state.month||r.m===state.month)&&(!state.unit||r.u===state.unit)&&(!state.tl||r.tl===state.tl)&&(!state.buyer||r.b===state.buyer));
-for(const [id,k] of [["fMonth","month"],["fUnit","unit"],["fTL","tl"],["fBuyer","buyer"]])$(id).addEventListener("change",e=>{state[k]=e.target.value;render()});
-$("clear").onclick=()=>{state.month=state.unit=state.tl=state.buyer="";fillFilters();render()};
+const inPer=r=>(!state.months.size||state.months.has(r.m))&&(!state.weeks.size||state.weeks.has(r.w));
+const rowsF=(ignorePer)=>ALL.filter(r=>(ignorePer||inPer(r))&&(!state.unit||r.u===state.unit)&&(!state.tl||r.tl===state.tl)&&(!state.buyer||r.b===state.buyer));
+for(const [id,k] of [["fUnit","unit"],["fTL","tl"],["fBuyer","buyer"]])$(id).addEventListener("change",e=>{state[k]=e.target.value;render()});
+$("clear").onclick=()=>{state.months.clear();state.weeks.clear();state.unit=state.tl=state.buyer="";fillFilters();render()};
+/* multi-select dropdown: nothing ticked = all */
+function multi(id,key,items,allLbl,unit,weekly){
+  const box=$(id),set=state[key];
+  const label=()=>!set.size?allLbl:set.size===1?(items.find(i=>i.v===[...set][0])||{l:[...set][0]}).l:set.size+" "+unit;
+  box.innerHTML=`<button type="button" class="msb${set.size?" on":""}" aria-haspopup="true" aria-expanded="false"><span>${esc(label())}</span><span aria-hidden="true">▾</span></button>
+   <div class="msp" hidden><div class="msa"><button type="button" data-a="none">All (clear)</button>${weekly?`<button type="button" data-a="l4">Last 4 weeks</button><button type="button" data-a="tw">This week</button>`:`<button type="button" data-a="l3">Last 3 months</button>`}</div>
+   <div class="msl">${items.map(i=>`<label><input type="checkbox" value="${esc(i.v)}"${set.has(i.v)?" checked":""}>${esc(i.l)}</label>`).join("")}</div><div class="msh">Nothing ticked = all ${unit}</div></div>`;
+  const btn=box.querySelector(".msb"),pop=box.querySelector(".msp");
+  const sync=()=>{box.querySelectorAll("input").forEach(c=>c.checked=set.has(c.value));btn.querySelector("span").textContent=label();btn.classList.toggle("on",set.size>0);render()};
+  btn.onclick=e=>{e.stopPropagation();const o=pop.hidden;document.querySelectorAll(".msp").forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute("aria-expanded","false")});pop.hidden=!o;btn.setAttribute("aria-expanded",o)};
+  pop.addEventListener("click",e=>e.stopPropagation());
+  pop.querySelectorAll("input").forEach(c=>c.onchange=()=>{c.checked?set.add(c.value):set.delete(c.value);sync()});
+  pop.querySelector(".msa").onclick=e=>{const a=e.target.dataset.a;if(!a)return;set.clear();const now=new Date();
+    if(a==="l3"){const k=now.getFullYear()*12+now.getMonth();items.filter(i=>{const x=monthKey(i.v);return x<=k&&x>k-3}).forEach(i=>set.add(i.v))}
+    if(a==="l4"||a==="tw"){const past=items.filter(i=>WINFO[i.v]&&WINFO[i.v].s&&WINFO[i.v].s<=now);(a==="tw"?past.slice(-1):past.slice(-4)).forEach(i=>set.add(i.v))}
+    sync()}}
+document.addEventListener("click",()=>document.querySelectorAll(".msp").forEach(x=>{if(!x.hidden){x.hidden=true;x.previousElementSibling.setAttribute("aria-expanded","false")}}));
 $("reload").onclick=()=>load(false);
 function seg(id,key){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state[key]=b.dataset.v;
   [...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()})}
-seg("taskSort","taskSort");seg("tlScope","tlScope");seg("tgtSel","target");
+seg("taskSort","taskSort");seg("tlScope","tlScope");seg("tgtSel","target");seg("perSel","per");
 
 /* ---------- aggregation ---------- */
 function agg(rs){const a={P:0,F:0,O:0,H:0,late:0,root:0,knock:0};
@@ -364,9 +449,9 @@ function agg(rs){const a={P:0,F:0,O:0,H:0,late:0,root:0,knock:0};
   a.due=a.P+a.F+a.O;a.fail=a.F+a.O;a.otp=pc(a.P,a.due);a.own=pc(a.P,a.P+a.root);a.avgLate=a.fail?a.late/a.fail:null;return a}
 function group(rs,key){const m=new Map();rs.forEach(r=>{const k=typeof key==="function"?key(r):r[key];if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return m}
 const tipStack=(name,a)=>`<b>${esc(name)}</b><br>On-time ${pcs(a.otp)} of ${fmt(a.due)} due<br>Pass ${fmt(a.P)} · Fail ${fmt(a.F)} · Still pending ${fmt(a.O)}<br>In hand (not yet due) ${fmt(a.H)}${a.avgLate!=null?`<br>Avg delay ${a.avgLate.toFixed(1)} days`:""}`;
-function stackRow(name,sub,a){
+function stackRow(name,sub,a,dept){
   const seg=(c,v)=>v?`<i class="b${c}" style="flex:${v}"></i>`:"";
-  return `<div class="row" data-tip="${esc(tipStack(name,a))}"><div class="nm" title="${esc(name)}">${esc(name)}${sub?`<small>${esc(sub)}</small>`:""}</div>
+  return `<div class="row${dept?" click":""}"${dept?` data-dept="${esc(dept)}"`:""} data-tip="${esc(tipStack(name,a)+(dept?"<br><i>Tap for detail</i>":""))}"><div class="nm" title="${esc(name)}">${esc(name)}${dept?`<span class="go">›</span>`:""}${sub?`<small>${esc(sub)}</small>`:""}</div>
   <div class="stack">${seg("P",a.P)}${seg("F",a.F)}${seg("O",a.O)}</div><div class="pc">${ragSpan(a.otp)}</div></div>`}
 
 /* ---------- render ---------- */
@@ -379,14 +464,14 @@ function render(){
     ["Avg delay",A.avgLate!=null?A.avgLate.toFixed(1)+" d":"–","per failed task"],
     ["In hand",fmt(A.H),"not yet due"],
     ["Knock-on share",pcs(pc(A.knock,A.fail)),`${fmt(A.knock)} fails caused by an earlier late task`,true],
-    ["Own-fault OTP",pcs(A.own),"if inherited delays are excused"]
+    ["Adjusted OTP",pcs(A.own),"knock-on fails left out"]
   ].map(([k,v,s,h])=>`<div class="kpi${h?" hero":""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
 
   /* Department */
   const DG=[...group(R,"d")].map(([d,rs])=>[d,agg(rs)]).filter(x=>x[1].due).sort((a,b)=>a[1].otp-b[1].otp);
-  $("deptRows").innerHTML=DG.map(([d,a])=>stackRow(d,fmt(a.due)+" due",a)).join("");
-  $("deptTbl").innerHTML=`<thead><tr><th>Department</th><th>Due</th><th>Pass</th><th>Fail</th><th>Still pending</th><th>On-time %</th><th>Avg delay (d)</th><th>Root fails</th><th>Knock-on fails</th><th>Own-fault OTP</th></tr></thead><tbody>`+
-    DG.map(([d,a])=>`<tr><td>${esc(d)}</td><td>${fmt(a.due)}</td><td>${fmt(a.P)}</td><td>${fmt(a.F)}</td><td>${fmt(a.O)}</td><td>${ragSpan(a.otp)}</td><td>${a.avgLate!=null?a.avgLate.toFixed(1):"–"}</td><td>${fmt(a.root)}</td><td>${fmt(a.knock)}</td><td>${ragSpan(a.own)}</td></tr>`).join("")+
+  $("deptRows").innerHTML=DG.map(([d,a])=>stackRow(d,fmt(a.due)+" due",a,d)).join("");
+  $("deptTbl").innerHTML=`<thead><tr><th>Department</th><th>Due</th><th>Pass</th><th>Fail</th><th>Still pending</th><th>On-time %</th><th>Avg delay (d)</th><th>Root fails</th><th>Knock-on fails</th><th>Adjusted OTP</th></tr></thead><tbody>`+
+    DG.map(([d,a])=>`<tr data-dept="${esc(d)}"><td>${esc(d)} <span class="go">›</span></td><td>${fmt(a.due)}</td><td>${fmt(a.P)}</td><td>${fmt(a.F)}</td><td>${fmt(a.O)}</td><td>${ragSpan(a.otp)}</td><td>${a.avgLate!=null?a.avgLate.toFixed(1):"–"}</td><td>${fmt(a.root)}</td><td>${fmt(a.knock)}</td><td>${ragSpan(a.own)}</td></tr>`).join("")+
     `</tbody><tfoot><tr><td>Total</td><td>${fmt(A.due)}</td><td>${fmt(A.P)}</td><td>${fmt(A.F)}</td><td>${fmt(A.O)}</td><td>${pcs(A.otp)}</td><td>${A.avgLate!=null?A.avgLate.toFixed(1):"–"}</td><td>${fmt(A.root)}</td><td>${fmt(A.knock)}</td><td>${pcs(A.own)}</td></tr></tfoot>`;
 
   /* Task */
@@ -396,16 +481,20 @@ function render(){
   $("taskTbl").innerHTML=`<thead><tr><th>Task</th><th>Department</th><th>Due</th><th>Pass</th><th>Fail</th><th>Still pending</th><th>In hand</th><th>On-time %</th><th>Avg delay (d)</th><th>Root fails</th><th>Knock-on fails</th></tr></thead><tbody>`+
     TASKS.filter(t=>TG.has(t)).map(t=>{const a=agg(TG.get(t));return `<tr><td>${esc(t)}</td><td style="text-align:left">${esc(TG.get(t)[0].d)}</td><td>${fmt(a.due)}</td><td>${fmt(a.P)}</td><td>${fmt(a.F)}</td><td>${fmt(a.O)}</td><td>${fmt(a.H)}</td><td>${ragSpan(a.otp)}</td><td>${a.avgLate!=null?a.avgLate.toFixed(1):"–"}</td><td>${fmt(a.root)}</td><td>${fmt(a.knock)}</td></tr>`}).join("")+`</tbody>`;
 
-  /* Month (ignores month filter so the trend stays visible) */
-  const RM=rowsF(true),MG=group(RM,"m");
-  const ms=MONTHS.filter(m=>MG.has(m)).map(m=>[m,agg(MG.get(m))]);
-  let cols=`<div class="cols">`+[50,100].map(g=>`<div class="gl" style="bottom:${g*0.8}%"></div>`).join("");
+  /* Month / week trend: shows every period; periods outside the month/week selection are faded */
+  const RM=rowsF(true),wk=state.per==="w",pk=wk?"w":"m",PG=group(RM,pk),sel=new Set(RM.filter(inPer).map(r=>r[pk]));
+  const ms=(wk?WEEKS:MONTHS).filter(m=>PG.has(m)).map(m=>[m,agg(PG.get(m))]).filter(x=>x[1].due||x[1].H);
+  const plab=m=>wk?(WINFO[m]?"W"+WINFO[m].n:m):m.replace(/-20(\d\d)$/," ’$1");
+  const mw=wk?`style="--mw:${ms.length*30}px"`:"";
+  let cols=`<div class="pscroll"><div class="cols${wk?" wk":""}" ${mw}>`+[50,100].map(g=>`<div class="gl" style="bottom:${g*0.8}%"></div>`).join("");
   const dmx=Math.max(1,...ms.map(x=>x[1].due));
-  cols+=ms.map(([m,a])=>{const v=a.otp;const sel=(state.month&&state.month!==m)||a.due<dmx*0.15;
-    return `<div class="c" data-tip="${esc(tipStack(m,a))}" style="${sel?"opacity:.35":""}"><b>${v==null?"–":pcs(v)}</b><i style="height:${(v||0)*0.8}%;background:var(--${v==null?"hold":v>=CFG.good?"good":v>=CFG.ok?"warn":"bad"})"></i></div>`}).join("")+`</div>`;
-  cols+=`<div class="xl">${ms.map(([m,a])=>`<span>${esc(m.replace(/-20(\d\d)$/," ’$1"))}<br><small>${a.due>=1000?(a.due/1000).toFixed(1)+"k":a.due} due</small></span>`).join("")}</div><p class="note" style="margin-top:6px">Faded months have few tasks due yet, so their % is not yet meaningful.</p>`;
+  cols+=ms.map(([m,a])=>{const v=a.otp;const fade=!sel.has(m)||a.due<dmx*0.15;
+    return `<div class="c" data-tip="${esc(tipStack(wk&&WINFO[m]?WINFO[m].l:m,a))}" style="${fade?"opacity:.35":""}"><b>${v==null?"–":pcs(v)}</b><i style="height:${(v||0)*0.8}%;background:var(--${v==null?"hold":v>=CFG.good?"good":v>=CFG.ok?"warn":"bad"})"></i></div>`}).join("")+`</div>`;
+  cols+=`<div class="xl${wk?" wk":""}" ${mw}>${ms.map(([m,a])=>`<span>${esc(plab(m))}${wk?"":`<br><small>${a.due>=1000?(a.due/1000).toFixed(1)+"k":a.due} due</small>`}</span>`).join("")}</div></div><p class="note" style="margin-top:6px">Faded ${wk?"weeks":"months"} are outside your selection or have few tasks due yet.</p>`;
   $("monthCols").innerHTML=cols;
-  heat($("dmHm"),RM,"d",ms.map(x=>x[0]),"Department");
+  $("dmTitle").textContent=`Department × ${wk?"week":"month"}, on-time %`;$("tlTitle").textContent=`Team leader × ${wk?"week":"month"}, on-time %`;
+  const hp=ms.filter(x=>x[1].due).map(x=>x[0]);
+  heat($("dmHm"),RM,"d",hp,"Department",pk,plab,sel);
 
   /* Team leaders */
   const scope=rs=>state.tlScope==="merch"?rs.filter(r=>/merchandising/i.test(r.d)):rs;
@@ -413,23 +502,26 @@ function render(){
   $("tlCards").innerHTML=TLG.map(([n,a,mA])=>`<div class="tl" data-tip="${esc(tipStack(n,a))}"><div class="n">${esc(n)}</div>
     <div class="big" style="color:var(--${a.otp>=CFG.good?"good":a.otp>=CFG.ok?"warn":"bad"})">${pcs(a.otp)}</div>
     <div class="stack" style="height:10px">${a.P?`<i class="bP" style="flex:${a.P}"></i>`:""}${a.F?`<i class="bF" style="flex:${a.F}"></i>`:""}${a.O?`<i class="bO" style="flex:${a.O}"></i>`:""}</div>
-    <dl><dt>Due tasks</dt><dd>${fmt(a.due)}</dd><dt>Merchandising tasks OTP</dt><dd>${pcs(mA.otp)}</dd><dt>Still pending</dt><dd>${fmt(a.O)}</dd><dt>Avg delay</dt><dd>${a.avgLate!=null?a.avgLate.toFixed(1)+" d":"–"}</dd><dt>Own-fault OTP</dt><dd>${pcs(a.own)}</dd></dl></div>`).join("");
-  heat($("tlHm"),scope(RM),"tl",ms.map(x=>x[0]),"Team leader");
+    <dl><dt>Due tasks</dt><dd>${fmt(a.due)}</dd><dt>Merchandising tasks OTP</dt><dd>${pcs(mA.otp)}</dd><dt>Still pending</dt><dd>${fmt(a.O)}</dd><dt>Avg delay</dt><dd>${a.avgLate!=null?a.avgLate.toFixed(1)+" d":"–"}</dd><dt>Adjusted OTP</dt><dd>${pcs(a.own)}</dd></dl></div>`).join("");
+  heat($("tlHm"),scope(RM),"tl",hp,"Team leader",pk,plab,sel);
 
   cascade(R);
+  if(!$("detail").hidden)renderDetail();
 }
 
-function heat(el,rs,key,months,label){
-  const G=group(rs,r=>r[key]+"\u0000"+r.m),names=[...new Set(rs.map(r=>r[key]))].sort();
+function heat(el,rs,key,months,label,pk,plab,sel){
+  const G=group(rs,r=>r[key]+"\u0000"+r[pk]),names=[...new Set(rs.map(r=>r[key]))].sort();
   const tot=new Map([...group(rs,key)].map(([k,v])=>[k,agg(v)]));
   names.sort((a,b)=>(tot.get(a).otp??0)-(tot.get(b).otp??0));
-  el.innerHTML=`<thead><tr><th>${label}</th>${months.map(m=>`<th>${esc(m.replace(/-20(\d\d)$/," ’$1"))}</th>`).join("")}<th>All</th></tr></thead><tbody>`+
+  el.innerHTML=`<thead><tr><th>${label}</th>${months.map(m=>`<th>${esc(plab(m))}</th>`).join("")}<th>All</th></tr></thead><tbody>`+
    names.filter(n=>tot.get(n).due).map(n=>`<tr><td>${esc(n)}</td>${months.map(m=>{const g=G.get(n+"\u0000"+m);const a=g?agg(g):null;
      if(!a||!a.due)return `<td class="na">–</td>`;const c=rag(a.otp);
-     return `<td class="${c}" data-tip="${esc(tipStack(n+" · "+m,a))}" style="${state.month&&state.month!==m?"opacity:.4":""}">${pcs(a.otp)}</td>`}).join("")}
+     return `<td class="${c}" data-tip="${esc(tipStack(n+" · "+(pk==="w"&&WINFO[m]?WINFO[m].l:m),a))}" style="${!sel.has(m)?"opacity:.35":""}">${pcs(a.otp)}</td>`}).join("")}
      <td class="${rag(tot.get(n).otp)}">${pcs(tot.get(n).otp)}</td></tr>`).join("")+"</tbody>"}
 
 /* ---------- cascade ---------- */
+const rootsOf=(job,t,seen)=>{const ps=(DEP[t]||[]).filter(p=>job[p]&&isF(job[p].s)&&!seen.has(p));if(!ps.length)return [t];ps.forEach(p=>seen.add(p));return ps.flatMap(p=>rootsOf(job,p,seen))};
+const causes=r=>(DEP[r.t]||[]).map(p=>r.job[p]).filter(x=>x&&isF(x.s));
 function levels(){const L={};const lv=t=>{if(L[t]!=null)return L[t];L[t]=0;const ps=(DEP[t]||[]).filter(p=>TASKS.includes(p));L[t]=ps.length?Math.max(...ps.map(lv))+1:0;return L[t]};TASKS.forEach(lv);return L}
 function cascade(R){
   const F=R.filter(r=>isF(r.s)),knock=F.filter(r=>r.knock).length,root=F.length-knock;
@@ -463,8 +555,8 @@ function cascade(R){
 
   /* root vs knock by dept */
   const mx=Math.max(1,...RD.map(x=>x[2]));
-  $("rkRows").innerHTML=RD.map(([d,r,n])=>`<div class="row" data-tip="${esc(`<b>${esc(d)}</b><br>Root (own) failures: ${fmt(r)}<br>Knock-on (inherited): ${fmt(n-r)}<br>${pcs(pc(n-r,n))} of this department's failures came from an earlier late task`)}">
-    <div class="nm">${esc(d)}<small>${fmt(n)} fails</small></div>
+  $("rkRows").innerHTML=RD.map(([d,r,n])=>`<div class="row click" data-dept="${esc(d)}" data-tip="${esc(`<b>${esc(d)}</b><br>Root (own) failures: ${fmt(r)}<br>Knock-on (inherited): ${fmt(n-r)}<br>${pcs(pc(n-r,n))} of this department's failures came from an earlier late task<br><i>Tap for detail</i>`)}">
+    <div class="nm">${esc(d)}<span class="go">›</span><small>${fmt(n)} fails</small></div>
     <div><div class="stack" style="width:${n/mx*100}%">${r?`<i class="bF" style="flex:${r}"></i>`:""}${n-r?`<i class="bK" style="flex:${n-r}"></i>`:""}</div></div>
     <div class="pc">${pcs(pc(n-r,n))}</div></div>`).join("")+`<div class="note" style="margin-top:4px">Right-hand figure = share of that department's failures that were inherited.</div>`;
 
@@ -473,7 +565,6 @@ function cascade(R){
   if(!targets.includes(state.target))state.target=targets[0];
   $("tgtSel").innerHTML=targets.map(t=>`<button type="button" data-v="${esc(t)}" aria-pressed="${t===state.target}">${esc(sh(t))}</button>`).join("");
   const TF=R.filter(r=>r.t===state.target&&isF(r.s)),cnt=new Map();
-  const rootsOf=(job,t,seen)=>{const ps=(DEP[t]||[]).filter(p=>job[p]&&isF(job[p].s)&&!seen.has(p));if(!ps.length)return [t];ps.forEach(p=>seen.add(p));return ps.flatMap(p=>rootsOf(job,p,seen))};
   TF.forEach(r=>{new Set(rootsOf(r.job,r.t,new Set())).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1))});
   const OR=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,10),omx=Math.max(1,...OR.map(x=>x[1]));
   $("originNote").innerHTML=TF.length?`For the <b>${fmt(TF.length)}</b> late <b>${esc(sh(state.target))}</b> tasks, the first late task in the chain was… (one job can have more than one starting point)`:"No late tasks for this selection.";
@@ -512,6 +603,62 @@ function flow(R){
   s+=`</g>`;
   const svg=$("flow");svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=s}
 $("flow").addEventListener("click",e=>{const g=e.target.closest(".node");if(!g)return;const t=g.dataset.t;state.sel=state.sel===t?null:t;flow(rowsF(false))});
+
+/* ---------- department detail page (#detail=<dept>) ---------- */
+let openedHere=false;
+document.addEventListener("click",e=>{const el=e.target.closest("[data-dept]");if(!el||el.closest("#detail"))return;tip.classList.remove("on");openedHere=true;location.hash="detail="+encodeURIComponent(el.dataset.dept)});
+function routeDetail(){const m=/^#detail=(.+)$/.exec(location.hash);if(!m||!ALL.length){$("detail").hidden=true;document.body.classList.remove("lock");return}
+  state.dDept=decodeURIComponent(m[1]);state.dLimit=300;$("detail").hidden=false;document.body.classList.add("lock");$("detail").scrollTop=0;renderDetail()}
+addEventListener("hashchange",routeDetail);
+$("dBack").onclick=()=>{if(openedHere){openedHere=false;history.back()}else location.hash="cascade"};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("detail").hidden)$("dBack").click()});
+$("dDept").onchange=e=>{history.replaceState(null,"","#detail="+encodeURIComponent(e.target.value));routeDetail()};
+seg("dType","dType");
+$("dSearch").addEventListener("input",e=>{state.dQ=e.target.value.trim().toLowerCase();state.dLimit=300;renderDetail()});
+$("dTaskF").onchange=e=>{state.dTask=e.target.value;state.dLimit=300;renderDetail()};
+const late=r=>Math.max(0,-r.dev);
+const causeTxt=r=>causes(r).map(c=>`${sh(c.t)} (${c.d}, ${late(c)}d late)`).join("; ");
+const originTxt=r=>r.knock?[...new Set(rootsOf(r.job,r.t,new Set()))].map(sh).join(", "):"";
+function filterSummary(){const f=[];if(state.months.size)f.push([...state.months].join(", "));if(state.weeks.size)f.push(state.weeks.size<=3?[...state.weeks].map(w=>WINFO[w]?WINFO[w].l:w).join(", "):state.weeks.size+" weeks");
+  if(state.unit)f.push("Unit "+state.unit);if(state.tl)f.push(state.tl);if(state.buyer)f.push(state.buyer);return f.length?f.join(" · "):"All months, units, team leaders and buyers"}
+function dRows(){const D=state.dDept,F=rowsF(false).filter(r=>isF(r.s)&&(D==="All departments"||r.d===D));return F}
+function renderDetail(){
+  const D=state.dDept,depts=[...new Set(ALL.map(r=>r.d))].sort();
+  $("dDept").innerHTML=["All departments",...depts].map(d=>`<option${d===D?" selected":""}>${esc(d)}</option>`).join("");
+  const F=dRows(),K=F.filter(r=>r.knock),RT=F.length-K.length;
+  const due=rowsF(false).filter(r=>(D==="All departments"||r.d===D)&&judged(r.s)),P=due.filter(r=>r.s==="P").length;
+  $("dTitle").textContent=D;$("dSub").textContent="Filters: "+filterSummary();
+  $("dKpi").innerHTML=[["Failed tasks",fmt(F.length),`of ${fmt(due.length)} due`,0],["Root (own)",fmt(RT),pcs(pc(RT,F.length))+" of fails",0],["Knock-on (inherited)",fmt(K.length),pcs(pc(K.length,F.length))+" of fails",1],
+    ["On-time %",pcs(pc(P,due.length)),"all fails counted",0],["Adjusted OTP",pcs(pc(P,P+RT)),"knock-on fails left out",0]]
+    .map(([k,v,s,h])=>`<div class="kpi${h?" hero":""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  /* by task */
+  const TG=group(due,"t");
+  $("dTask").innerHTML=`<thead><tr><th>Task</th><th>Due</th><th>Fails</th><th>Root</th><th>Knock-on</th><th>Knock-on %</th><th>Avg days late</th><th>Adjusted OTP</th></tr></thead><tbody>`+
+    TASKS.filter(t=>TG.has(t)).map(t=>{const a=agg(TG.get(t));return `<tr class="click" data-task="${esc(t)}"><td>${esc(t)}</td><td>${fmt(a.due)}</td><td>${fmt(a.fail)}</td><td>${fmt(a.root)}</td><td>${fmt(a.knock)}</td><td>${pcs(pc(a.knock,a.fail))}</td><td>${a.avgLate!=null?a.avgLate.toFixed(1):"–"}</td><td>${ragSpan(a.own)}</td></tr>`}).join("")+"</tbody>";
+  /* causes */
+  const cc=new Map();K.forEach(r=>causes(r).forEach(c=>{const k=c.t;cc.set(k,(cc.get(k)||0)+1)}));
+  const CL=[...cc].sort((a,b)=>b[1]-a[1]),cmx=Math.max(1,...CL.map(x=>x[1]));
+  const dOf=t=>(ALL.find(r=>r.t===t)||{}).d||"";
+  $("dCause").innerHTML=CL.length?CL.map(([t,n])=>`<div class="row" data-tip="${esc(`<b>${esc(t)}</b> (${esc(dOf(t))})<br>Was already late in ${fmt(n)} of the ${fmt(K.length)} knock-on fails`)}"><div class="nm">${esc(sh(t))}<small>${esc(dOf(t))}</small></div><div><div class="stack" style="width:${n/cmx*100}%"><i class="bK" style="flex:1"></i></div></div><div class="pc">${fmt(n)}</div></div>`).join(""):`<p class="note">No knock-on fails for this selection.</p>`;
+  const oc=new Map();K.forEach(r=>new Set(rootsOf(r.job,r.t,new Set())).forEach(t=>oc.set(t,(oc.get(t)||0)+1)));
+  const OL=[...oc].sort((a,b)=>b[1]-a[1]).slice(0,10),omx=Math.max(1,...OL.map(x=>x[1]));
+  $("dOrigin").innerHTML=OL.map(([t,n])=>`<div class="row" data-tip="${esc(`<b>${esc(t)}</b> (${esc(dOf(t))})<br>Started the chain for ${fmt(n)} knock-on fails`)}"><div class="nm">${esc(sh(t))}<small>${esc(dOf(t))}</small></div><div><div class="stack" style="width:${n/omx*100}%"><i class="bF" style="flex:1"></i></div></div><div class="pc">${pcs(pc(n,K.length))}</div></div>`).join("");
+  /* job list */
+  const tasks=TASKS.filter(t=>F.some(r=>r.t===t));if(state.dTask&&!tasks.includes(state.dTask))state.dTask="";
+  $("dTaskF").innerHTML=`<option value="">All tasks</option>`+tasks.map(t=>`<option${t===state.dTask?" selected":""}>${esc(t)}</option>`).join("");
+  const q=state.dQ;let L=F.filter(r=>(state.dType==="all"||(state.dType==="knock")===r.knock)&&(!state.dTask||r.t===state.dTask)&&(!q||[r.j,r.b,r.po,r.t,r.tl,r.u,r.m].join(" ").toLowerCase().includes(q)));
+  L.sort((a,b)=>late(b)-late(a));state.dList=L;
+  $("dJobNote").textContent=`${fmt(L.length)} failed tasks, most days late first.`;
+  $("dJobs").innerHTML=`<thead><tr><th>Job</th><th>Buyer</th><th>PO</th><th>Unit</th><th>Team leader</th><th>Task</th><th>TNA date</th><th>Actual</th><th>Days late</th><th>Type</th><th>Caused by (earlier late task)</th><th>Chain started at</th></tr></thead><tbody>`+
+    L.slice(0,state.dLimit).map(r=>`<tr><td>${esc(r.j)}</td><td>${esc(r.b)}</td><td>${esc(r.po)}</td><td>${esc(r.u)}</td><td>${esc(r.tl)}</td><td>${esc(sh(r.t))}</td><td>${esc(r.tna)}</td><td>${r.act?esc(r.act):'<span style="color:var(--warn)">pending</span>'}</td><td class="n">${late(r)}</td>
+      <td>${r.knock?'<span class="pill pK">Knock-on</span>':'<span class="pill pR">Root</span>'}</td><td class="cz">${esc(causeTxt(r))}</td><td class="cz">${esc(originTxt(r))}</td></tr>`).join("")+"</tbody>";
+  $("dMore").innerHTML=L.length>state.dLimit?`<button class="btn" type="button" id="dMoreBtn">Show more (${fmt(L.length-state.dLimit)} left)</button>`:"";
+  if($("dMoreBtn"))$("dMoreBtn").onclick=()=>{state.dLimit+=500;renderDetail()}}
+$("dTask").addEventListener("click",e=>{const tr=e.target.closest("[data-task]");if(!tr)return;state.dTask=tr.dataset.task;state.dLimit=300;renderDetail();$("dJobs").scrollIntoView({behavior:"smooth",block:"start"})});
+$("dCsv").onclick=()=>{const L=state.dList||[],H=["Job","Buyer","PO","Unit","Team leader","Department","Task","TNA month","TNA week","TNA date","Actual","Days late","Status","Type","Caused by","Chain started at"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const csv=[H,...L.map(r=>[r.j,r.b,r.po,r.u,r.tl,r.d,r.t,r.m,r.wk.l,r.tna,r.act,late(r),r.s==="O"?"Fail & still pending":"Fail",r.knock?"Knock-on":"Root",causeTxt(r),originTxt(r)])].map(x=>x.map(q).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download=`TNA fails - ${state.dDept}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
 /* ---------- tooltip ---------- */
 const tip=$("tip");let tipEl=null;
