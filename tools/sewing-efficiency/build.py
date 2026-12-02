@@ -73,7 +73,7 @@ kv = (f'<!--se-kv--><div><b>{summary["lines"]}</b><span>lines · {summary["days"
       f'<div><b>{summary["remarks"]}</b><span>board remarks read</span></div><!--/se-kv-->')
 s2 = re.sub(r'<!--se-kv-->.*?<!--/se-kv-->', kv, s, flags=re.S)
 s2 = re.sub(r'<!--se-badge-->.*?<!--/se-badge-->', f'<!--se-badge-->Updated daily · {mname} {year}<!--/se-badge-->', s2, flags=re.S)
-s2 = re.sub(r'<!--se-title-->.*?<!--/se-title-->', f'<!--se-title-->Sewing Efficiency Review — Line-wise, {mname} {year}<!--/se-title-->', s2, flags=re.S)
+s2 = re.sub(r'<!--se-title-->.*?<!--/se-title-->', '<!--se-title-->Sewing Efficiency Review — Line-wise<!--/se-title-->', s2, flags=re.S)
 if s2 != s and month == latest:
     open(idx, 'w').write(s2)
 print(json.dumps(summary))

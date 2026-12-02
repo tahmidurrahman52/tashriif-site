@@ -107,7 +107,7 @@ tr.sub td.name{color:var(--teal)}
 <body>
 <header>
   <div class="eyebrow"><a href="/analysis/" style="color:#9fc3d9;text-decoration:none">← My Analysis</a> · Other months: <a href="/analysis/sewing-efficiency/2026-11/" style="color:#9fc3d9">Nov 2026</a> · Eurotex Group · IE &amp; Planning</div>
-  <h1>Sewing Efficiency Review — December 2026</h1>
+  <h1>Sewing Efficiency Review — Line-wise</h1>
   <div class="sub" id="sub"></div>
 </header>
 <main>
@@ -483,7 +483,7 @@ function dataFixNote(){
   return t;
 }
 $('sub').textContent=`Line-wise sewing efficiency, ${DAYS[0]}–${DAYS[DAYS.length-1]} ${MON} ${YR} · EKL, BC, TEX1, TEX2, EKGL, CAL (EKLB & EDFL excluded) · Source: Click ERP Sewing Efficiency Report + Hourly Realtime Sewing Production Board`;
-$('foot').innerHTML=`<b>How to read:</b> Target eff = ERP target earn minutes ÷ available minutes. Achieved eff = earned minutes (pcs × SMV) ÷ available minutes (manpower × hours × 60). The achieved-efficiency cell is coloured by achieved ÷ target: <span class="rag r">below 95%</span> <span class="rag y">95–99.9%</span> <span class="rag g">100%+</span>. Reasons come from the remarks written against each line on the hourly production board and are grouped by keyword; the original text is always shown. Loss minutes are as written by the floor and are not verified.<br><b>Money:</b> all values in US$. FOB earned = pieces sewn × the style's FOB price, and CM earned = pieces × CM, both from the ERP Daily Sewing Efficiency Report. CM % of FOB = CM earned ÷ FOB earned. FOB per machine-hour = FOB earned ÷ (operators × working hours).<br><b>Data coverage (days with data in ERP):</b> ${Object.entries(D.days).map(([k,v])=>`${k} ${v.length} days`).join(' · ')}. Lost-minute (NPT) field in ERP is 0 for every line, so it is not used.${dataFixNote()}<br>Generated ${new Date('2026-12-02T17:56+06:00').toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})} · Tahmidur Rahman, Manager IE &amp; Planning`;
+$('foot').innerHTML=`<b>How to read:</b> Target eff = ERP target earn minutes ÷ available minutes. Achieved eff = earned minutes (pcs × SMV) ÷ available minutes (manpower × hours × 60). The achieved-efficiency cell is coloured by achieved ÷ target: <span class="rag r">below 95%</span> <span class="rag y">95–99.9%</span> <span class="rag g">100%+</span>. Reasons come from the remarks written against each line on the hourly production board and are grouped by keyword; the original text is always shown. Loss minutes are as written by the floor and are not verified.<br><b>Money:</b> all values in US$. FOB earned = pieces sewn × the style's FOB price, and CM earned = pieces × CM, both from the ERP Daily Sewing Efficiency Report. CM % of FOB = CM earned ÷ FOB earned. FOB per machine-hour = FOB earned ÷ (operators × working hours).<br><b>Data coverage (days with data in ERP):</b> ${Object.entries(D.days).map(([k,v])=>`${k} ${v.length} days`).join(' · ')}. Lost-minute (NPT) field in ERP is 0 for every line, so it is not used.${dataFixNote()}<br>Generated ${new Date('2026-12-02T18:00+06:00').toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})} · Tahmidur Rahman, Manager IE &amp; Planning`;
 render();
 </script>
 </body>
