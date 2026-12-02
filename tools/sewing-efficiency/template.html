@@ -112,6 +112,7 @@ tr.sub td.name{color:var(--teal)}
 </header>
 <main>
   <div class="controls">
+    <div class="grp"><label>Month</label><select id="monthSel">__MONTHOPTS__</select></div>
     <div class="grp"><label>Factory</label><div class="seg" id="facSeg"></div></div>
     <div class="grp" id="floorGrp" style="display:none"><label>Floor</label><div class="seg" id="floorSeg"></div></div>
     <div class="grp"><label>View</label><div class="seg" id="viewSeg">
@@ -204,6 +205,13 @@ function seg(el,items,cur,on){
   el.innerHTML=items.map(([v,t])=>`<button data-v="${esc(v)}" aria-pressed="${String(v)===String(cur)}">${esc(t)}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.v));
 }
+// ---------- month selector (list refreshed from months.json so older pages see newer months) ----------
+(function(){const sel=$('monthSel');if(!sel)return;const cur='__MONTH__';
+  const lab=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleString('en-GB',{month:'long',year:'numeric'});
+  const fill=ms=>{sel.innerHTML=ms.slice().sort().reverse().map(m=>`<option value="${m}"${m===cur?' selected':''}>${lab(m)}</option>`).join('')};
+  sel.onchange=()=>{location.href='/analysis/sewing-efficiency/'+sel.value+'/'};
+  fetch('/analysis/sewing-efficiency/months.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(ms=>{if(Array.isArray(ms)&&ms.includes(cur))fill(ms)}).catch(()=>{});
+})();
 function renderControls(){
   seg($('facSeg'),[['all','All'],...D.fac.map(f=>[f.id,f.code])],S.fac??'all',v=>{S.fac=v==='all'?null:+v;S.floor=null;S.line=null;S.cat=null;render()});
   if(S.fac!=null){

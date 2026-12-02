@@ -2,8 +2,9 @@
 
 usage: python3 build.py RAW.json SITE_ROOT
   - writes SITE_ROOT/analysis/sewing-efficiency/YYYY-MM/index.html (that month)
-  - writes SITE_ROOT/analysis/sewing-efficiency/index.html (latest month, with links to earlier months)
-  - refreshes the numbers on the card in SITE_ROOT/analysis/index.html (between se-card markers)
+  - writes SITE_ROOT/analysis/sewing-efficiency/index.html (latest month)
+  - writes SITE_ROOT/analysis/sewing-efficiency/months.json (list for the Month selector on every page)
+  - refreshes the numbers on the card in SITE_ROOT/analysis/index.html (between se-card markers; latest month only)
   - prints a short JSON summary for the run report
 """
 import json, os, re, subprocess, sys, datetime, collections as C
@@ -27,6 +28,10 @@ now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=6))).isof
 def page(is_root):
     t = tpl.replace('__MONTHNAME__', mname).replace('__YEAR__', str(year))
     t = t.replace('__DATA__', json.dumps(D, ensure_ascii=False, separators=(',', ':'))).replace('__GEN__', now)
+    def mlab(m):
+        return datetime.date(int(m[:4]), int(m[5:]), 1).strftime('%B %Y')
+    t = t.replace('__MONTHOPTS__', ''.join(f'<option value="{m}"{" selected" if m == month else ""}>{mlab(m)}</option>' for m in reversed(months)))
+    t = t.replace('__MONTH__', month)
     nav = '<a href="/analysis/" style="color:#9fc3d9;text-decoration:none">← My Analysis</a>'
     others = [m for m in months if m != month]
     if others:
@@ -39,6 +44,7 @@ def page(is_root):
 
 
 open(os.path.join(base, month, 'index.html'), 'w').write(page(False))
+open(os.path.join(base, 'months.json'), 'w').write(json.dumps(months))
 if month == latest:
     open(os.path.join(base, 'index.html'), 'w').write(page(True))
 
@@ -68,6 +74,6 @@ kv = (f'<!--se-kv--><div><b>{summary["lines"]}</b><span>lines · {summary["days"
 s2 = re.sub(r'<!--se-kv-->.*?<!--/se-kv-->', kv, s, flags=re.S)
 s2 = re.sub(r'<!--se-badge-->.*?<!--/se-badge-->', f'<!--se-badge-->Updated daily · {mname} {year}<!--/se-badge-->', s2, flags=re.S)
 s2 = re.sub(r'<!--se-title-->.*?<!--/se-title-->', f'<!--se-title-->Sewing Efficiency Review — Line-wise, {mname} {year}<!--/se-title-->', s2, flags=re.S)
-if s2 != s:
+if s2 != s and month == latest:
     open(idx, 'w').write(s2)
 print(json.dumps(summary))
