@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sewing Efficiency Review · December 2026 · Eurotex Group</title>
+<style>
+:root{
+  --navy:#0f2742; --navy2:#1b3a5c; --teal:#0e7c86; --gold:#c9a227;
+  --bg:#f4f6f9; --card:#ffffff; --line:#e3e8ef; --ink:#191919; --ink2:#5b6573; --ink3:#8a94a3;
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d;
+  --goodbg:#e3f6e6; --warnbg:#fff4d6; --critbg:#fde6e6;
+  --goodink:#0b6b1b; --warnink:#7a5200; --critink:#a61e1f;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px 28px 18px}
+header .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9fc3d9}
+header h1{margin:4px 0 4px;font-size:24px;font-weight:600}
+header .sub{color:#c8d6e5;font-size:13px}
+main{max-width:1500px;margin:0 auto;padding:18px 22px 60px}
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line)}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp>label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-right:2px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #cfd7e2;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:6px 11px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;border-right:1px solid #e6ebf1}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.seg button:hover:not([aria-pressed=true]){background:#eef3f8}
+select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #cfd7e2;border-radius:8px;background:#fff}
+.crumb{margin:14px 0 4px;font-size:13px;color:var(--ink2)}
+.crumb a{color:var(--teal);cursor:pointer;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin:10px 0 16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+.kpi .v{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--ink2)}
+.kpi.status{border-left:5px solid var(--ink3)}
+.kpi.r{border-left-color:var(--crit)} .kpi.y{border-left-color:var(--warn)} .kpi.g{border-left-color:var(--good)}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px;align-items:start}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 2px;color:var(--navy)}
+.card .hint{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid #edf0f4;text-align:right;white-space:nowrap;font-size:12.5px}
+th{position:sticky;top:0;background:#eef2f7;color:#34404f;font-weight:600;font-size:11.5px;cursor:pointer;z-index:1}
+th.l,td.l{text-align:left}
+tbody tr:hover{background:#f6f9fc}
+tbody tr.click{cursor:pointer}
+tr.tot td{font-weight:600;background:#f3f5f8;border-top:2px solid #d5dce6}
+td.name{font-weight:600;color:var(--navy)}
+.rag{font-weight:700;border-radius:5px;padding:2px 7px;display:inline-block;min-width:66px}
+.rag.r{background:var(--critbg);color:var(--critink);box-shadow:inset 3px 0 0 var(--crit)}
+.rag.y{background:var(--warnbg);color:var(--warnink);box-shadow:inset 3px 0 0 var(--warn)}
+.rag.g{background:var(--goodbg);color:var(--goodink);box-shadow:inset 3px 0 0 var(--good)}
+.rag:before{font-size:10px;margin-right:4px}
+.rag.r:before{content:"▼"} .rag.y:before{content:"●"} .rag.g:before{content:"▲"}
+td.ragcell.r{background:var(--critbg)} td.ragcell.y{background:var(--warnbg)} td.ragcell.g{background:var(--goodbg)}
+.strip{display:inline-flex;gap:2px;vertical-align:middle}
+.strip i{width:8px;height:14px;border-radius:2px;background:#e4e8ee;display:inline-block}
+.strip i.r{background:var(--crit)} .strip i.y{background:var(--warn)} .strip i.g{background:var(--good)}
+.cnt{font-size:11px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#e8f1f5;color:#0b5560;margin:1px 3px 1px 0;white-space:nowrap}
+.tag.other{background:#f1ecf9;color:#5b3c8c}
+.rem{white-space:normal;text-align:left;min-width:300px;max-width:420px;font-size:12px}
+.rem .t{color:var(--ink)}
+.rem .u{color:var(--ink3);font-size:11px}
+.noreason{color:var(--critink);font-style:italic;font-size:12px}
+.bars .row{display:grid;grid-template-columns:230px 1fr 70px;gap:8px;align-items:center;margin:5px 0;cursor:pointer;border-radius:6px;padding:2px 4px}
+.bars .row:hover,.bars .row.sel{background:#eef4f8}
+.bars .lab{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .track{height:14px;background:#eef1f5;border-radius:0 4px 4px 0;position:relative}
+.bars .fill{height:14px;background:var(--teal);border-radius:0 4px 4px 0}
+.bars .val{font-size:12px;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums}
+.daychart{display:flex;align-items:flex-end;gap:3px;height:150px;position:relative;padding-top:6px;border-bottom:1px solid #cfd7e2}
+.daychart .b{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer}
+.daychart .b span{display:block;border-radius:4px 4px 0 0;min-height:2px}
+.daychart .b span.r{background:var(--crit)} .daychart .b span.y{background:var(--warn)} .daychart .b span.g{background:var(--good)}
+.daychart .b.sel span{outline:2px solid var(--navy);outline-offset:1px}
+.daychart .ref{position:absolute;left:0;right:0;border-top:1px dashed #8a94a3;pointer-events:none}
+.daychart .ref em{position:absolute;right:0;top:-15px;font-size:10px;color:var(--ink3);font-style:normal;background:#fff;padding:0 2px}
+.dlab{display:flex;gap:3px}.dlab div{flex:1;text-align:center;font-size:10px;color:var(--ink3)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin:6px 0 0;flex-wrap:wrap}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:#14202e;color:#fff;font-size:12px;padding:7px 9px;border-radius:6px;z-index:50;max-width:320px;display:none;line-height:1.4}
+.insights li{margin:4px 0}
+.hourly{display:inline-flex;gap:1px;align-items:flex-end;height:22px;vertical-align:middle}
+.hourly i{width:6px;background:#9bb3c7;display:inline-block;border-radius:1px 1px 0 0}
+.hourly i.lo{background:var(--crit)}
+#detail{scroll-margin-top:70px}
+.pill{font-size:11px;color:var(--ink2);background:#eef2f7;border-radius:10px;padding:2px 8px;margin-left:6px}
+.note{font-size:12px;color:var(--ink2);background:#fffbea;border:1px solid #f1e2a6;border-radius:8px;padding:8px 12px;margin:8px 0}
+footer{font-size:12px;color:var(--ink3);margin-top:24px;line-height:1.6}
+.muted{color:var(--ink3)}
+button.mini{font:inherit;font-size:12px;padding:5px 9px;border:1px solid #cfd7e2;border-radius:8px;background:#fff;color:var(--teal);cursor:pointer}
+.subopts{display:flex;gap:16px;align-items:center;margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.subopts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.subopts input{width:16px;height:16px;accent-color:var(--navy)}
+tr.sub td{background:#eef4f8;font-weight:600;border-top:1px solid #cfdbe6}
+tr.sub.fac td{background:#dfe8f1;border-top:2px solid #b8c8d8}
+tr.sub td.name{color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow"><a href="/analysis/" style="color:#9fc3d9;text-decoration:none">← My Analysis</a> · Other months: <a href="/analysis/sewing-efficiency/2026-11/" style="color:#9fc3d9">Nov 2026</a> · Eurotex Group · IE &amp; Planning</div>
+  <h1>Sewing Efficiency Review — December 2026</h1>
+  <div class="sub" id="sub"></div>
+</header>
+<main>
+  <div class="controls">
+    <div class="grp"><label>Factory</label><div class="seg" id="facSeg"></div></div>
+    <div class="grp" id="floorGrp" style="display:none"><label>Floor</label><div class="seg" id="floorSeg"></div></div>
+    <div class="grp"><label>View</label><div class="seg" id="viewSeg">
+      <button data-v="summary" aria-pressed="true">Drill-down</button><button data-v="lines" aria-pressed="false">All lines</button></div></div>
+    <div class="grp"><label>From</label><select id="fromSel"></select><label style="margin-left:4px">To</label><select id="toSel"></select><button id="rangeReset" class="mini">Whole month</button></div>
+    <div class="grp"><label>Status</label><div class="seg" id="stSeg">
+      <button data-s="all" aria-pressed="true">All</button><button data-s="r" aria-pressed="false">▼ Red</button><button data-s="y" aria-pressed="false">● Yellow</button><button data-s="g" aria-pressed="false">▲ Green</button></div></div>
+  </div>
+
+  <div class="crumb" id="crumb"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Day-wise achievement vs target efficiency</h2>
+      <div class="hint">Bar = achieved eff ÷ target eff for the selection. Click a bar to open that day; click again to return to the full period.</div>
+      <div id="dayChart"></div>
+      <div class="legend"><span><b style="background:var(--crit)"></b>▼ below 95% of target</span><span><b style="background:var(--warn)"></b>● 95–99.9%</span><span><b style="background:var(--good)"></b>▲ 100%+</span></div>
+    </div>
+    <div class="card">
+      <h2>Why lines missed target</h2>
+      <div class="hint" id="reasonHint"></div>
+      <div class="bars" id="reasonBars"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2 id="tblTitle">Summary</h2>
+    <div class="hint" id="tblHint"></div>
+    <div class="subopts" id="subOpts" style="display:none"><span>Show totals:</span>
+      <label><input type="checkbox" id="subF"> Factory-wise total</label>
+      <label><input type="checkbox" id="subFl"> Floor-wise total</label></div>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </div>
+
+  <div class="card" id="reasonList" style="display:none;margin-bottom:14px"></div>
+
+  <div class="card" id="detail" style="display:none"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Key observations</h2>
+    <ul class="insights" id="insights"></ul>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const D = {"fac":[{"id":1,"code":"EKL","name":"Eurotex Knitwear Ltd"},{"id":2,"code":"BC","name":"Bally Cotton Knit Dress Ltd"},{"id":3,"code":"TEX1","name":"Tex Asia Unit-1"},{"id":4,"code":"TEX2","name":"Tex Asia Unit-2"},{"id":5,"code":"EKGL","name":"Euro Knit Spinn Garments"},{"id":6,"code":"CAL","name":"Consist Apparel Ltd"}],"lines":[{"id":8,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-A"},{"id":9,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-B"},{"id":10,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-C"},{"id":11,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-D"},{"id":12,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-E"},{"id":13,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-F"},{"id":14,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-G"},{"id":15,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-H"},{"id":16,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-I"},{"id":17,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-J"},{"id":18,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-K"},{"id":19,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-L"},{"id":20,"f":1,"fl":"2nd Floor","flr":"EKL SEW-2ND FLOOR","n":"2-M"},{"id":21,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-A"},{"id":22,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-B"},{"id":23,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-C1"},{"id":24,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-C2"},{"id":25,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-D1"},{"id":26,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-D2"},{"id":27,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-E1"},{"id":28,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-E2"},{"id":29,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-F"},{"id":30,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-G"},{"id":31,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-H"},{"id":32,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-I"},{"id":33,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-J"},{"id":34,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-K"},{"id":35,"f":1,"fl":"5th Floor","flr":"EKL SEW-5TH FLOOR","n":"5-L"},{"id":41,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"A"},{"id":42,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"B"},{"id":43,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"C-1"},{"id":229,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"C-2"},{"id":44,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"D-1"},{"id":45,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"D-2"},{"id":46,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"E"},{"id":47,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"F-1"},{"id":48,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"F-2"},{"id":49,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"G-1"},{"id":50,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"G-2"},{"id":52,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"H-2"},{"id":53,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"I"},{"id":54,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"I-2"},{"id":55,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"J"},{"id":57,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"K-1"},{"id":58,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"K-2"},{"id":59,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"L-1"},{"id":60,"f":2,"fl":"Sewing Floor","flr":"BC-SEW FLOOR","n":"L-2"},{"id":67,"f":3,"fl":"2nd Floor","flr":"TEX-1 SEW-2ND FLOOR","n":"T1-A"},{"id":68,"f":3,"fl":"2nd Floor","flr":"TEX-1 SEW-2ND FLOOR","n":"T1-B"},{"id":69,"f":3,"fl":"2nd Floor","flr":"TEX-1 SEW-2ND FLOOR","n":"T1-C"},{"id":70,"f":3,"fl":"2nd Floor","flr":"TEX-1 SEW-2ND FLOOR","n":"T1-D"},{"id":71,"f":3,"fl":"3rd Floor","flr":"TEX-1 SEW-3RD FLOOR","n":"T1-E"},{"id":72,"f":3,"fl":"3rd Floor","flr":"TEX-1 SEW-3RD FLOOR","n":"T1-F"},{"id":73,"f":3,"fl":"3rd Floor","flr":"TEX-1 SEW-3RD FLOOR","n":"T1-G"},{"id":74,"f":3,"fl":"3rd Floor","flr":"TEX-1 SEW-3RD FLOOR","n":"T1-H"},{"id":75,"f":3,"fl":"6th Floor","flr":"TEX-1 SEW-6TH FLOOR","n":"T1-I"},{"id":76,"f":3,"fl":"6th Floor","flr":"TEX-1 SEW-6TH FLOOR","n":"T1-J"},{"id":87,"f":4,"fl":"3rd Floor","flr":"TEX-2 SEW- 3RD FLOOR","n":"T2-A"},{"id":88,"f":4,"fl":"3rd Floor","flr":"TEX-2 SEW- 3RD FLOOR","n":"T2-B"},{"id":89,"f":4,"fl":"3rd Floor","flr":"TEX-2 SEW- 3RD FLOOR","n":"T2-C"},{"id":90,"f":4,"fl":"3rd Floor","flr":"TEX-2 SEW- 3RD FLOOR","n":"T2-D1"},{"id":91,"f":4,"fl":"3rd Floor","flr":"TEX-2 SEW- 3RD FLOOR","n":"T2-D2"},{"id":92,"f":4,"fl":"4th Floor","flr":"TEX-2 SEW- 4TH FLOOR","n":"T2-E"},{"id":93,"f":4,"fl":"4th Floor","flr":"TEX-2 SEW- 4TH FLOOR","n":"T2-F"},{"id":94,"f":4,"fl":"4th Floor","flr":"TEX-2 SEW- 4TH FLOOR","n":"T2-G"},{"id":95,"f":4,"fl":"1st Floor","flr":"TEX-2 SEW-1ST FLOOR","n":"T2-H"},{"id":96,"f":4,"fl":"1st Floor","flr":"TEX-2 SEW-1ST FLOOR","n":"T2-I"},{"id":97,"f":4,"fl":"1st Floor","flr":"TEX-2 SEW-1ST FLOOR","n":"T2-J"},{"id":98,"f":4,"fl":"1st Floor","flr":"TEX-2 SEW-1ST FLOOR","n":"T2-K"},{"id":101,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-1"},{"id":102,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-2"},{"id":103,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-3"},{"id":157,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-3B"},{"id":104,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-4"},{"id":105,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-5"},{"id":106,"f":5,"fl":"3rd Floor","flr":"EKGL SEW-3RD FLOOR","n":"EKGL-6"},{"id":110,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-10"},{"id":111,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-11"},{"id":112,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-12"},{"id":107,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-7"},{"id":108,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-8"},{"id":109,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-9"},{"id":158,"f":5,"fl":"4th Floor","flr":"EKGL SEW-4TH FLOOR","n":"EKGL-9B"},{"id":118,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-1"},{"id":127,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-10"},{"id":119,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-2"},{"id":120,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-3"},{"id":121,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-4"},{"id":122,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-5"},{"id":123,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-6"},{"id":125,"f":6,"fl":"2nd Floor","flr":"CON SEW-2ND FLOOR","n":"CON-8"},{"id":128,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-11"},{"id":129,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-12"},{"id":131,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-14"},{"id":132,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-15"},{"id":133,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-16"},{"id":134,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-17"},{"id":136,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-19"},{"id":137,"f":6,"fl":"3rd Floor","flr":"CON SEW-3RD FLOOR","n":"CON-20"},{"id":138,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-21"},{"id":139,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-22"},{"id":141,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-24"},{"id":142,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-25"},{"id":143,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-26"},{"id":306,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-28"},{"id":307,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-29"},{"id":308,"f":6,"fl":"4th Floor","flr":"CON SEW-4TH FLOOR","n":"CON-30"},{"id":144,"f":6,"fl":"Shade Floor","flr":"CON SEW-SHADE FLOOR","n":"C.SHADE-1"},{"id":145,"f":6,"fl":"Shade Floor","flr":"CON SEW-SHADE FLOOR","n":"C.SHADE-2"},{"id":146,"f":6,"fl":"Shade Floor","flr":"CON SEW-SHADE FLOOR","n":"C.SHADE-3"},{"id":147,"f":6,"fl":"Shade Floor","flr":"CON SEW-SHADE FLOOR","n":"C.SHADE-4"},{"id":148,"f":6,"fl":"Shade Floor","flr":"CON SEW-SHADE FLOOR","n":"C.SHADE-5"}],"rows":[[1,8,18.73,1400,9.54,65,50,37200,1336,22839,26220,1550,[["WEATHERPROOF","S 27 319118","POLO SHIRT-SHORT SLEEVE",19.5,0,"11-30"],["POLY CONCEPT","3H700-REWE HOODIE","HOODIE",17.1,1,"12-01"]],140,[140,140,140,140,140,140,140,100,160,160],[5,6,15]],[1,9,12.5,1310,9.66,53,42,30720,1352,16905,16375,884,[["OXER","I25OCM180","LONG PANT",12.5,3,"11-29"]],140,[120,120,120,120,120,120,120,120,175,175],[]],[1,10,5.5,1500,9.71,41,33,23880,1457,8011,8250,625,[["RENNER","YCM_WIN26_CMC_082","T-SHIRT S/S",5.5,2,"11-30"]],150,[150,150,150,150,150,150,150,150,150,150],[]],[1,11,17.1,1260,9.44,50,41,28320,1322,22599,21546,1680,[["POLY CONCEPT","3H700-REWE HOODIE","HOODIE",17.1,3,"12-01"]],140,[120,120,120,120,120,120,120,120,150,150],[]],[1,12,7.5,2000,8,52,42,24960,2000,15000,15000,1250,[["JD SPORTS","MCKTIB17565-BOTTOM","SHORT PANT",7.5,4,"11-28"]],250,[250,250,250,250,250,250,250,250],[1,2,3]],[1,13,9.5,2400,9.86,56,47,33120,2465,23418,22800,1500,[["JD SPORTS","MCKTCB17563-BOTTOM","SHORT PANT",9.5,5,"11-26"]],250,[230,230,230,230,230,250,240,280,260,220],[4]],[1,14,4.93,1124,9.25,48,37,26640,1388,10406,5543.4,433,[["TOYOSHIMA & CO.,LTD","L-10175-[REPEAT-L-9264]","T-SHIRT L/S",4.8,0,"11-23"],["TAKKO","2082818 00","T-SHIRT S/S",5.53,0,"12-01"]],0,[150,150,150,150,100,100,110,110,104],[7,8]],[1,15,16,1920,11.63,54,46,37680,1977,31634,30720,2240,[["AEROPOSTALE","3474","JOGGER",16,2,"11-30"]],170,[140,180,170,170,160,180,150,150,150,160,155,155],[0]],[1,16,10,2300,10.11,54,44,32760,2426,24264,23000,1725,[["JD SPORTS","MCKTM17568","SHORT PANT",10,20,"11-15"]],240,[230,230,230,230,230,230,230,230,230,230],[]],[1,17,4.15,2400,12,29,23,20880,2640,10956,9960,1000,[["JD SPORTS","MCKTIB17565-TOP","T-SHIRT",4.15,3,"11-29"]],220,[180,250,220,220,220,220,220,230,220,200,100,120],[]],[1,18,6.5,3000,12,31,25,22320,3000,19500,19500,1000,[["NKD","10096544","T-SHIRT-SHORT SLEEVE",6.5,9,"11-22"]],250,[250,250,250,250,250,250,250,250,250,250,250,250],[]],[1,19,6.5,3000,11.72,29,24,20400,2930,19045,19500,1000,[["NKD","10096544","T-SHIRT-SHORT SLEEVE",6.5,12,"11-22"]],250,[250,250,250,250,250,250,250,250,250,250,250,250],[]],[1,20,5.4,2000,10,29,23,17400,2000,10800,10800,733,[["DICKIES","WILDGRASS SS TEE","T-SHIRT S/S",5.4,3,"11-29"]],200,[200,200,200,200,200,200,200,200,200,200],[]],[1,21,15.5,1100,8,58,44,27840,1040,16120,17050,1036,[["FALABELLA","BSCPLS324EU 18TH CALL","HIGH NECK/TURTLE NECK",15.5,4,"11-28"]],130,[130,130,130,130,130,130,160,160],[]],[1,22,15.1,1350,9.14,70,55,38400,1188,17942,20385,810,[["FALABELLA","BSCPLS455EU 18TH CALL","HOODIE",15.1,3,"11-29"]],130,[130,130,130,130,130,130,130,130,150,160],[]],[1,23,5.1,2500,9.69,26,21,15120,2423,12355,12750,1042,[["JD SPORTS","MCKTM17567","T-SHIRT",5.1,22,"11-16"]],250,[210,210,250,250,250,250,250,250,290,290],[]],[1,24,5.1,2100,9.52,25,20,14280,2380,12138,10710,875,[["JD SPORTS","MCKTM17567","T-SHIRT",5.1,15,"11-16"]],250,[200,200,200,200,200,220,220,220,220,220],[]],[1,25,4.15,2650,11.38,26,20,17760,2504,10390,10997.5,994,[["JD SPORTS","MCKTCB17563-TOP","T-SHIRT",4.15,5,"11-26"]],220,[200,200,200,200,220,220,220,220,240,240,240,250],[]],[1,26,4.6,1700,9.54,26,19,14880,2003,9216,7820,992,[["BENETTON","JL059742/KPOP-60769","GIRLS SHORT SLEEVE T-SHIRT",4.6,2,"11-30"]],210,[150,160,160,160,160,160,170,170,200,210],[19]],[1,27,6.5,2700,12,30,24,21600,3000,19500,17550,900,[["NKD","10096542","T-SHIRT-SHORT SLEEVE",6.5,7,"11-24"]],250,[220,220,220,220,220,220,220,220,220,220,250,250],[]],[1,28,5.23,2500,9.63,27,22,15600,2408,11075,13084,926,[["ROSSINI","HH-121","POLO SHIRT-SHORT SLEEVE",11.2,0,"10-28"],["RENNER","BF__TMC_0023","T-SHIRT S/S",4.6,5,"11-26"]],250,[140,250,250,250,250,250,200,200,350,360],[]],[1,29,17.65,1400,9.68,63,50,36600,1355,23919,24710,1283,[["RENNER","FUA_FW26_JQC_0002","HOODIE",17.65,22,"02-26"]],140,[140,140,130,140,140,140,130,130,140,170],[]],[1,30,16.5,1350,11.41,68,52,46560,1483,24474,22275,1013,[["NKD","10098629","POLO SHIRT-SHORT SLEEVE",16.5,7,"11-24"]],130,[100,100,100,110,100,100,100,100,100,100,170,170],[]],[1,31,8.8,1800,9.88,33,27,19560,1778,15650,15840,600,[["RENNER","BF__TSM_0042","TANK TOP",8.8,4,"11-28"]],180,[140,140,200,200,170,170,200,200,190,190],[]],[1,32,13.36,1300,9.18,49,39,27000,1561,18321,17374,842,[["NKD","574159","LONG PANT",15.4,10,"11-21"],["RENNER","FUA_CAM_0015","LONG PANT",11.2,12,"11-10"]],170,[100,100,100,140,110,120,150,150,160,170],[10,13]],[1,33,6.3,1000,9.33,30,24,16800,1866,9890,6300,333,[["RENNER","BF__TMC_0036","T-SHIRT S/S",5.3,8,"11-23"],["NKD","10098630","TANK TOP",7.3,0,"12-01"]],200,[200,200,100,0,0,0,150,150,100,100],[11,12,18]],[1,34,13.5,1700,9.78,55,40,32280,1663,22445,22950,1275,[["RENNER","TB__BDL_0012","POLO SHIRT",13.5,5,"10-17"]],170,[150,150,150,150,150,150,200,200,200,200],[]],[1,35,15.85,600,9.79,57,46,33480,979,15400,9511.5,612,[["AEROPOSTALE","3007","SEWATSHIRT ZIPPED",15.95,45,"05-25"],["PANKONIN","10CW-190-500","POLO SHIRT",15.5,1,"12-01"]],100,[50,50,100,100,100,70,0,0,60,70],[9,14]],[1,41,11.75,1812,12,38,25,27360,1800,21150,21291,1057,[["RENNER","FUA_FW26_CAM_0010","LONG PANT",11.75,3,"11-29"]],150,[149,60,120,120,120,170,180,180,180,180,190,163],[]],[1,42,11.48,1987,11.64,39,26,27240,2095,24095,22810.9,994,[["MAX","B27KBYEPPSETS-BTM","BTM",11.5,3,"11-17"],["MAX","B27KBYEPPECOM-BTM","BOTTOM",11.3,0,"11-21"]],180,[160,120,150,150,180,180,180,160,160,160,198,189],[]],[1,43,5.4,2800,10.86,21,14,13680,2715,12489,15106.5,783,[["DVC-BD","542280","T-SHIRT",4.6,2,"11-30"],["VELILLA","TS155OB","T-SHIRT S/S",7.65,0,"09-07"]],250,[300,250,250,200,300,170,210,280,250,160,430],[]],[1,229,0,0,9.64,22,14,12720,2410,11086,0,0,[["","","",null,0,""]],0,[],[]],[1,44,0,0,10.5,24,16,15120,2625,13650,0,0,[["","","",null,0,""]],0,[],[]],[1,45,0,0,9.91,23,15,13680,2478,11397,0,0,[["","","",null,0,""]],0,[],[]],[1,46,0,0,10,34,21,20400,2000,19600,0,0,[["","","",null,0,""]],0,[],[]],[1,47,0,0,9.63,27,19,15600,2215,21928,0,0,[["","","",null,0,""]],0,[],[]],[1,48,0,0,10.18,22,14,13440,2545,13234,0,0,[["","","",null,0,""]],0,[],[]],[1,49,0,0,12,24,16,17280,3000,13800,0,0,[["","","",null,0,""]],0,[],[]],[1,50,0,0,12,21,14,15120,3000,13800,0,0,[["","","",null,0,""]],0,[],[]],[1,52,0,0,8.76,37,25,19440,1752,8935,0,0,[["","","",null,0,""]],0,[],[]],[1,53,0,0,12,22,15,15840,3000,15600,0,0,[["","","",null,0,""]],0,[],[]],[1,54,0,0,12,21,14,15120,3000,15600,0,0,[["","","",null,0,""]],0,[],[]],[1,55,0,0,8,53,38,25440,1200,17280,0,0,[["","","",null,0,""]],0,[],[]],[1,57,0,0,9.38,26,19,14640,2251,16884,0,0,[["","","",null,0,""]],0,[],[]],[1,58,0,0,12,23,16,16560,3000,22950,0,0,[["","","",null,0,""]],0,[],[]],[1,59,0,0,12,23,16,16560,3000,12450,0,0,[["","","",null,0,""]],0,[],[]],[1,60,0,0,12,23,16,16560,3000,15900,0,0,[["","","",null,0,""]],0,[],[]],[1,67,5.07,1800,10,24,18,14400,2000,10140,9126,900,[["GIANT TIGER","50312-148 YD","TANK TOP",5.07,2,"11-30"]],200,[180,180,180,180,180,180,180,180,180,180],[]],[1,68,5.5,2120,10,20,14,12000,2000,11000,11660,530,[["GIANT TIGER","50312-41 R5","TANK TOP",5.5,2,"11-30"]],200,[200,200,200,200,220,220,220,220,220,220],[]],[1,69,4.79,2206,10,23,17,13800,2200,10560,10575.6,970,[["GIANT TIGER","10550-01 AOP R13+10650-01 AOP R14","T-SHIRT",4.8,4,"11-28"],["GIANT TIGER","10250-01 SCR R24+10350-01 SCR R24","T-SHIRT",4.8,1,"12-01"],["MAX","B27KBOBCTBT3-REGULAR","T-SHIRT-SHORT SLEEVE",4.6,0,"11-25"]],220,[220,220,220,220,220,220,220,222,220,224],[]],[1,70,6.21,2000,10,28,20,16800,2000,12420,12420,1000,[["GIANT TIGER","50314-26BLK/WHT[5th Del]-26","T-SHIRT S/S",6.21,1,"12-01"]],200,[200,200,200,200,200,200,200,200,200,200],[]],[1,71,6.38,1500,10,26,18,15600,1800,11484,9570,500,[["GIANT TIGER","50314-221 YD R3+OS","T-SHIRT S/S",6.38,4,"11-28"]],180,[150,150,150,150,150,150,150,150,150,150],[]],[1,72,3.72,3000,10,23,18,13800,3000,11160,11160,1500,[["GIANT TIGER","10250-06 AOP R20+10350-06 AOP R21","LEGGING",3.72,3,"11-29"]],300,[300,300,300,300,300,300,300,300,300,300],[]],[1,73,4.8,2270,10,18,15,10800,2000,9600,10896,946,[["GIANT TIGER","10250-01 SCR R22+10350-01 SCR R22","T-SHIRT",4.8,4,"11-28"]],200,[230,220,220,220,220,220,220,220,250,250],[]],[1,74,6.17,1788,10,26,18,15600,2200,12650,11031,1160,[["GIANT TIGER","10211-06 R38","Girls Dress",5.75,3,"11-29"],["GIANT TIGER","50314-338 YD R1","T-SHIRT S/S",9.5,0,"12-01"]],220,[200,200,200,200,200,200,200,188,100,100],[]],[1,75,6,1500,10,28,22,16800,2000,12000,9000,750,[["GIANT TIGER","10250-18 R4+10350-18 R4","SHORT PANT",6,3,"11-29"]],200,[150,150,150,150,150,150,150,150,150,150],[]],[1,76,5.14,2600,10,25,18,15000,2600,11896,13374.2,1300,[["GIANT TIGER","10250-15 SOL R5+R6+R8","LEGGING",3.72,3,"10-08"],["GIANT TIGER","10250-25 R2+10350-25 R2+R3","T-SHIRT",8,0,"10-29"]],300,[300,300,300,300,300,300,200,200,200,200],[]],[1,87,4.6,1900,10,24,15,14400,2000,9200,8740,523,[["MAX","B27KBYBCTGT213","T-SHIRT",4.6,22,"11-12"]],200,[100,200,200,200,200,200,200,200,200,200],[]],[1,88,10.2,960,12,34,26,24480,1440,14688,9792,1360,[["GIANT TIGER","5102-355","LONG PANT",10.2,3,"11-29"]],120,[50,80,80,80,80,80,80,80,80,80,90,100],[]],[1,89,6.88,500,10,29,18,17400,1180,8273,3440,313,[["GIANT TIGER","10514-91+10514-91","T-SHIRT",6.88,1,"12-01"]],120,[0,10,20,20,50,70,80,80,80,90],[17]],[1,90,19.1,400,10,46,32,27600,1000,19100,7640,600,[["GIANT TIGER","5101-451R1","JACKET",19.1,4,"11-26"]],100,[10,10,30,30,35,35,40,40,70,100],[16]],[1,91,4.5,1264,10,20,13,12000,1800,8100,5688,425,[["GIANT TIGER","40824-12 R4","TANK TOP",4.5,5,"11-25"],["GIANT TIGER","50312-66BLK/WHT[9th Del]-26","TANK TOP",4.5,0,"12-01"]],180,[80,150,160,160,160,160,150,150,44,50],[]],[1,92,12.5,1800,10,45,35,27000,1770,22350,22500,1095,[["MAX","B27KBYBCKSH101-SHORT","SHORT PANT",12.5,12,"11-10"]],180,[180,180,180,180,180,180,180,180,180,180],[]],[1,93,8.5,1450,10,41,31,24600,1800,15300,12325,906,[["GIANT TIGER","40822-27 R14 SLD","SHORT PANT",8.5,3,"11-29"]],180,[100,150,150,150,150,150,150,150,150,150],[]],[1,94,4.6,2000,10,24,15,14400,2000,9200,9200,550,[["MAX","B27KBYBCTGT213","T-SHIRT",4.6,22,"11-12"]],200,[200,200,200,200,200,200,200,200,200,200],[]],[1,95,14,2160,12,45,35,32400,2160,30240,30240,1260,[["MAX INDIA","2-8 new order","JOGGER",14,4,"11-28"]],180,[180,180,180,180,180,180,180,180,180,180,180,180],[]],[1,96,8,900,10,38,30,22800,1260,10728,7200,450,[["GIANT TIGER","10550-02 R3+10650-02 R3","T-SHIRT",8,4,"11-01"]],120,[50,50,100,100,100,100,100,100,100,100],[]],[1,97,7.8,1900,10,32,22,19200,2000,15600,14820,990,[["GIANT TIGER","4141-03R7","TANK TOP",7.8,7,"11-22"]],200,[120,180,200,200,200,200,200,200,200,200],[]],[1,98,5.3,1750,10,19,14,11400,2000,10600,9275,729,[["GIANT TIGER","10550-12+10650-12","T-SHIRT",5.3,3,"11-29"]],200,[100,150,160,160,180,200,200,200,200,200],[]],[1,101,13.5,600,10,43,35,25800,1000,13500,8100,550,[["MAX","B27MBSKB102-JOGGER -ELASTIC HEM","JOGGER",13.5,1,"12-01"]],100,[20,20,70,80,80,60,50,120,50,50],[]],[1,102,5.01,1200,10,25,20,15000,2000,10020,6012,8400,[["OVS","JL059039- BOTTOM","LONG PANT",5.01,1,"12-01"]],200,[150,120,110,120,150,120,100,130,120,80],[]],[1,103,10.5,1300,10,44,35,26400,1500,15750,13650,1037,[["SMYK","CCB2910884-P(SS27 INK-3)","BOYS JOGGER",10.5,1,"12-01"]],150,[140,150,150,160,150,110,100,100,100,140],[]],[1,157,4.6,1011,10,19,16,11400,2000,9200,4650.6,3833,[["OVS","JL059039-TOP","T-SHIRT",4.6,1,"12-01"],["SMYK","CCG3421033","T-SHIRT",4.6,0,"11-28"]],200,[20,110,100,100,120,100,80,70,100,211],[]],[1,104,4.92,2000,10,21,18,12600,2000,9840,9840,500,[["MAX","B27MBSKT102","T-SHIRT S/S",4.92,2,"12-01"]],200,[50,200,250,200,300,240,120,100,340,200],[]],[1,105,4.6,2000,9.9,20,17,11880,2475,11385,9200,500,[["SMYK","CCB3421833","BOYS T-SHIRT",4.6,1,"12-01"],["SMYK","CCG3421429","T-SHIRT",4.6,0,"11-28"]],250,[200,200,250,250,100,250,100,100,300,250],[]],[1,106,4.6,2000,9.39,23,19,12960,2348,10799,9200,541,[["PIAZZA ITALIA","TS1429DOAY17","T-SHIRT S/S",4.6,0,"11-30"],["SMYK","CCG3412263","T-SHIRT S/S",4.6,1,"12-01"],["PIAZZA ITALIA","TS1417UOAY17","T-SHIRT S/S",4.6,0,"11-29"]],250,[150,150,80,220,300,200,100,150,350,300],[]],[1,107,5.2,1300,10,29,22,17400,2000,10400,6760,379,[["RENNER","YCM_WIN26_CMC_071","T-SHIRT S/S",5.2,4,"11-28"]],200,[100,160,140,150,100,170,180,120,120,60],[]],[1,108,5.84,1200,10,27,20,16200,2000,10400,7006.9,515,[["OVS","JL059012/TSH041","T-SHIRT S/S",5.2,1,"12-01"],["SMYK","CCB3410593","POLO SHIRT-SHORT SLEEVE",13.5,0,"11-28"],["SMYK","CCG3421449-00 TOP","SWEAT SHIRT L/S",7.5,0,"11-21"],["SMYK","CCG3411541","T-SHIRT",4.8,0,"12-01"]],200,[200,200,200,200,200,180,20],[]],[1,109,12.3,1300,10,43,31,25800,1500,18450,15990,813,[["SMYK","CCG3422184","JOGGING PANT",12.3,4,"11-28"]],150,[120,130,130,130,90,130,130,100,150,190],[]],[1,158,5.3,1500,10,23,17,13800,2000,10600,7950,345,[["MAX","B27KIBBCBASICTEE127","T-SHIRT",5.3,2,"11-30"]],200,[50,100,120,120,110,180,190,230,230,170],[]],[1,110,5.3,2000,9.57,28,24,16080,1914,10144,10600,460,[["MAX","B27KIBBCBASICTEE127","T-SHIRT",5.3,8,"11-30"]],200,[200,200,200,210,200,200,200,200,220,170],[]],[1,111,4.92,2200,9.24,21,17,11640,2310,11365,10824,550,[["MAX","B27MBSKT102","T-SHIRT S/S",4.92,1,"12-01"]],250,[120,180,210,220,250,220,150,280,250,320],[]],[1,112,4.92,1800,10,22,18,13200,2500,12300,8856,450,[["MAX","B27MBSKT103","MENS  TEE SHIRT",4.92,3,"11-29"],["MAX","B27MBSKT102","T-SHIRT S/S",4.92,0,"12-01"]],250,[100,150,250,250,240,100,60,100,200,350],[]],[1,118,5.37,2700,10,27,22,16200,2700,14499,14499,675,[["PEPCO","SS27LO495-SL","T-SHIRT S/S",5.37,6,"11-29"]],270,[250,200,250,250,250,350,300,250,250,350],[]],[1,119,5.35,2500,10,27,22,16200,2600,13910,13375,1042,[["SUN CITY","AE90899.A05","MENS  TEE SHIRT",5.35,11,"11-16"],["SUN CITY","AE90898.A05","MENS  TEE SHIRT",5.87,0,"11-22"]],260,[260,230,200,200,230,230,345,345,230,230],[]],[1,120,5.37,2800,10,27,22,16200,2800,15036,15036,700,[["PEPCO","SS27LO495-SL","T-SHIRT S/S",5.37,11,"11-29"]],280,[250,250,250,250,300,300,250,250,300,400],[]],[1,121,5.25,2600,10,27,22,16200,2600,13650,13650,607,[["LIDL","542296","T-SHIRT",5.25,3,"11-29"]],260,[250,250,250,250,250,250,250,250,250,350],[]],[1,122,5.48,2500,10,26,21,15600,2700,14796,13700,625,[["MAX","600112ABC/113AB/33","T-SHIRT",5.48,38,"11-10"]],270,[200,200,250,250,250,250,300,250,250,300],[]],[1,123,5.5,2500,9.83,30,26,17700,2556,15872,13759.9,632,[["MAX","600112ABC/113AB/33","T-SHIRT",5.48,0,"11-10"],["SLAZENGER","SLAZ2912.","T-SHIRT-SHORT SLEEVE",6.21,3,"11-29"]],260,[200,180,200,180,300,200,240,300,300,400],[]],[1,125,11.68,1900,12.61,46,40,34800,2333,29207,22186,1267,[["PEPCO","SS27MOW334-SL","HOODIE",12.52,3,"11-29"],["SPRING FIELD","5TW149","SWEATER",9.85,0,"12-01"]],185,[140,140,160,160,150,150,150,150,100,300,100,100,100],[]],[1,127,17.73,800,9.89,44,38,26100,989,17377,14185.6,1301,[["BEN SHERMAN","669178 / BSI100792","SHORT SLEEVE SHIRT",17.57,20,"10-08"],["BEN SHERMAN","OS27KSS009","SHIRT",17.75,0,"12-01"]],100,[80,40,50,50,50,50,40,70,160,210],[]],[1,128,5.37,2800,10,27,22,16200,2800,15036,15036,700,[["PEPCO","SS27LO495-SL","T-SHIRT S/S",5.37,3,"11-29"]],280,[200,300,250,300,300,250,300,300,350,250],[]],[1,129,5.87,2600,10,27,22,16200,2600,18408,15262,650,[["SUN CITY","AE90898.A05","MENS  TEE SHIRT",5.87,0,"11-22"]],0,[200,200,250,250,200,200,200,200,500,400],[]],[1,131,12.52,1750,8.23,48,40,23700,1523,19062,21910,1167,[["PEPCO","SS27MOW334-SL","HOODIE",12.52,3,"11-29"]],185,[140,160,160,160,160,110,160,160,330,210],[]],[1,132,5.42,2500,10,27,22,16200,2600,13520,13550,658,[["NEW YORKER","1112-MB-32","T-SHIRT",5.42,0,"11-11"]],0,[100,150,200,200,200,200,300,300,600,250],[]],[1,133,5.25,2500,9.81,26,22,15300,2551,14309,13125,1042,[["BETA","7548","T-SHIRT",5.25,0,"11-30"]],0,[150,200,250,250,200,200,200,350,350,350],[]],[1,134,10.73,1900,10,43,36,25800,2000,21460,20387,871,[["LPP","WL417","T-SHIRT",10.73,3,"11-29"]],200,[120,180,180,180,200,200,240,200,180,220],[]],[1,136,7.99,1800,9.86,37,29,21900,1972,15756,14382,555,[["LPP","02MQ","T-SHIRT",7.99,3,"11-29"]],200,[150,150,150,200,200,200,200,200,250,100],[]],[1,137,5.25,1600,8,23,18,11040,1760,18885,8400,387,[["LIDL","553875","T-SHIRT",5.25,0,"11-18"]],0,[0,50,50,100,100,200,100,1000],[]],[1,138,5.42,4000,10,45,37,27000,3700,20054,21680,1053,[["NEW YORKER","1112-MB-32","T-SHIRT",5.42,14,"11-11"]],370,[0,80,200,170,150,300,250,200,350,2300],[]],[1,139,5.47,1430,9.79,24,21,14100,1566,8772,7828.8,389,[["SPRING FIELD","5TX209","T-SHIRT",5.6,11,"11-16"],["LPP","957OV","T-SHIRT",5.28,0,"12-01"]],160,[150,130,160,120,150,0,220,120,380],[]],[1,141,13.15,500,9,37,32,19980,1800,11790,6573,400,[["SLAZENGER","SLAZ2911","T-SHIRT-SHORT SLEEVE",6.55,3,"11-29"],["BEN SHERMAN","OS27KSC005","SHORT PANT",16.25,0,"12-01"]],200,[0,160,0,0,0,0,0,0,340],[]],[1,142,5.45,2400,10,28,23,16800,2600,14352,13077.9,712,[["SLAZENGER","SLAZ 2910","T-SHIRT-SHORT SLEEVE",5.52,21,"09-08"],["SLAZENGER","SLZ  3169","T-SHIRT",5.17,0,"08-13"]],260,[150,96,200,200,330,200,50,688,486],[]],[1,143,7.94,1950,10,34,29,20400,2200,17468,15483,975,[["SPRING FIELD","5TX221","T-SHIRT",7.94,11,"11-16"]],220,[180,180,200,200,200,200,200,200,200,190],[]],[1,306,12.52,1100,10,37,33,22200,1600,20032,13772,733,[["PEPCO","SS27MOW334-SL","HOODIE",12.52,8,"11-29"]],160,[100,100,100,110,80,40,140,150,160,120],[]],[1,307,5.25,2550,9.56,27,24,15480,2581,13551,13387.5,595,[["LIDL","542296","T-SHIRT",5.25,11,"11-29"]],270,[100,250,250,250,230,220,250,250,230,520],[]],[1,308,5.25,2200,10,24,18,14400,2200,18722,11550,513,[["LIDL","542296","T-SHIRT",5.25,0,"11-29"]],0,[300,0,300,300,300,200,150,650],[]],[1,144,5.24,2400,10,26,22,15600,2500,14100,12576,680,[["OBU","271302079","VEST",5.24,0,"11-30"]],0,[200,220,230,230,220,250,250,250,250,300],[]],[1,145,5.37,2700,10,27,22,16200,2700,14499,14509.4,686,[["PEPCO","SS27LO495-SL","T-SHIRT S/S",5.37,6,"11-29"],["SLAZENGER","SLAZ2909.","T-SHIRT-SLEEVELESS",5.45,0,"07-09"]],270,[250,250,250,250,250,260,260,260,320,350],[]],[1,146,5.42,3850,10,50,42,30000,3500,24780,20867,1014,[["NEW YORKER","1112-MB-32","T-SHIRT",5.42,0,"11-11"]],0,[330,380,430,400,370,380,380,350,390,440],[]],[1,147,8.3,1600,10,32,28,19200,1600,13280,13280,533,[["LPP","01MQ","T-SHIRT S/S",8.3,6,"11-23"]],160,[140,150,150,160,150,160,200,200,200,90],[]],[1,148,5.32,2700,10,30,27,18000,2800,14896,14364,844,[["Donnay","1211 R NK","T-SHIRT",5.32,24,"10-03"]],280,[200,250,250,250,250,250,250,250,250,500],[]]],"rem":[[1,15,"overlock m/c problem 1 hrs","Md Imarat",["machine"],60,""],[1,12,"plain m/c problem 1hrs 10 min","Md Imarat",["machine"],70,""],[1,12,"barack m/c problem 1hrs","Md Imarat",["machine"],60,""],[1,12,"kanchai m/c problem 3hrs 30 min","Md Imarat",["machine"],210,""],[1,13,"hole m/c problem 3 hrs","Md Imarat",["machine"],180,""],[1,8,"batton short 3 hrs","Md Imarat",["trims"],180,""],[1,8,"iled m/c problem 1 hrs","Md Imarat",["machine"],60,""],[1,14,"decession delay by quality dept.lace joint in bottom hem 1 hrs 30 min","Md Imarat",["quality"],90,""],[1,14,"new layout","Md Imarat",["layout"],null,""],[1,35,"Button op setting delay loss time 3.20min","Md. Sazzad",["machine","manpower"],200,""],[1,32,"Kansai machine setting loss time 2 hours","Md. Sazzad",["machine"],120,""],[1,33,"Armhole 2 machine problem 6 hours","Md. Sazzad",["machine"],360,""],[1,33,"New input","Md. Sazzad",["layout"],null,""],[1,32,"New input","Md. Sazzad",["layout"],null,""],[1,35,"COFF /BOTTOM SHADING I MASH DU TU OUTPUT DELLA","Md. Sazzad",["quality"],null,""],[1,8,"new layout","Md Imarat",["layout"],null,""],[1,90,"New Layout","MD. MAMUNUR ROSHID",["layout"],null,""],[1,89,"New Layout","MD. MAMUNUR ROSHID",["layout"],null,""],[1,33,"Neck topsin machine setting delay loss time 1.40min","Md. Sazzad",["machine"],100,""],[1,26,"F/L Machine problem 1.00 hour","Md. Sazzad",["machine"],60,""]],"cats":[["unrest","Worker unrest / incident"],["process","Rework on earlier output / process pending"],["approval","Approval / decision delay"],["print","Print / embroidery issue"],["quality","Quality / shade / cut panel"],["input","Input gap / cutting & rib supply"],["trims","Trims & accessories (label, button, thread)"],["machine","Machine breakdown / servicing"],["manpower","Operator short / absent / late"],["capacity","Operation bottleneck (capacity)"],["layout","New layout / style change"],["transfer","Transfer problem"],["other","Unclear remark"]],"days":{"EKL":[1],"BC":[1],"TEX1":[1],"TEX2":[1],"EKGL":[1],"CAL":[1]},"orphanRemarks":0,"fob":{"1|8":[7890,0,0],"1|9":[6747,0,0],"1|10":[5852,0,0],"1|11":[11718,0,0],"1|12":[5540,0,0],"1|13":[7704,0,0],"1|14":[2268,0,0],"1|15":[11040,0,0],"1|16":[9890,0,0],"1|17":[5640,0,0],"1|18":[5160,0,0],"1|19":[5160,0,0],"1|20":[6560,0,0],"1|21":[5874,0,0],"1|22":[7466,0,0],"1|23":[8875,0,0],"1|24":[7455,0,0],"1|25":[7261,0,0],"1|26":[4760,0,0],"1|27":[4644,0,0],"1|28":[8667,0,0],"1|29":[4410,0,0],"1|30":[4563,0,0],"1|31":[4068,0,0],"1|32":[4592,0,0],"1|33":[3045,0,0],"1|34":[2958,0,0],"1|35":[3506,0,0],"1|41":[5653,0,0],"1|42":[3974,0,0],"1|43":[4518,0,0],"1|229":[0,0,0],"1|44":[0,0,0],"1|45":[0,0,0],"1|46":[0,0,0],"1|47":[0,0,0],"1|48":[0,0,0],"1|49":[0,0,0],"1|50":[0,0,0],"1|52":[0,0,0],"1|53":[0,0,0],"1|54":[0,0,0],"1|55":[0,0,0],"1|57":[0,0,0],"1|58":[0,0,0],"1|59":[0,0,0],"1|60":[0,0,0],"1|67":[3780,0,0],"1|68":[3307,0,0],"1|69":[3209,0,0],"1|70":[3620,0,0],"1|71":[2700,0,0],"1|72":[4830,0,0],"1|73":[3042,0,0],"1|74":[3438,0,0],"1|75":[2010,0,0],"1|76":[3293,0,0],"1|87":[2090,0,0],"1|88":[4435,0,0],"1|89":[905,0,0],"1|90":[2368,0,0],"1|91":[1714,0,0],"1|92":[3366,0,0],"1|93":[2581,0,0],"1|94":[2200,0,0],"1|95":[4385,0,0],"1|96":[1296,0,0],"1|97":[2375,0,0],"1|98":[2065,0,0],"1|101":[2550,0,0],"1|102":[3600,0,0],"1|103":[3250,0,0],"1|157":[2309,0,0],"1|104":[4000,0,0],"1|105":[2892,0,0],"1|106":[2586,0,0],"1|107":[2900,0,0],"1|108":[2455,0,0],"1|109":[4095,0,0],"1|158":[1380,0,0],"1|110":[1840,0,0],"1|111":[4400,0,0],"1|112":[3234,0,0],"1|118":[4455,0,0],"1|119":[5375,0,0],"1|120":[4620,0,0],"1|121":[3900,0,0],"1|122":[5000,0,0],"1|123":[4984,0,0],"1|125":[6593,0,0],"1|127":[3748,0,0],"1|128":[4620,0,0],"1|129":[6110,0,0],"1|131":[6913,0,0],"1|132":[4875,0,0],"1|133":[5500,0,0],"1|134":[3990,0,0],"1|136":[2692,0,0],"1|137":[2400,0,0],"1|138":[7800,0,0],"1|139":[2187,0,0],"1|141":[1604,0,0],"1|142":[4267,0,0],"1|143":[3627,0,0],"1|306":[4345,0,0],"1|307":[3825,0,0],"1|308":[3300,0,0],"1|144":[4176,0,0],"1|145":[4436,0,0],"1|146":[7508,0,0],"1|147":[2754,0,0],"1|148":[3608,0,0]},"patched":[],"missingRows":[],"month":"2026-12","monthName":"December","mon":"Dec","year":2026};
+const MON = D.mon, YR = D.year;
+const FAC = Object.fromEntries(D.fac.map(f=>[f.id,f]));
+const LINE = Object.fromEntries(D.lines.map(l=>[l.id,l]));
+const CATL = Object.fromEntries(D.cats);
+const CATORD = D.cats.map(c=>c[0]);
+// row: [day,lid,smv,qty,hrs,mp,op,avail,tq,tmin,pmin,cm,styles,htg,hsum,remIdx]
+const R = D.rows.map(r=>({d:r[0],lid:r[1],smv:r[2],qty:r[3],hrs:r[4],mp:r[5],op:r[6],av:r[7],tq:r[8],tm:r[9],pm:r[10],cm:r[11],sty:r[12],ht:r[13],hs:r[14],rem:r[15]}));
+R.forEach(r=>{const l=LINE[r.lid]; r.f=l.f; r.fl=l.fl; r.ln=l.n; const x=(D.fob||{})[r.d+'|'+r.lid]; r.fob=x?x[0]:0; r.cost=x?x[2]:0; r.mch=r.op*r.hrs;});
+const DAYS = [...new Set(R.map(r=>r.d))].sort((a,b)=>a-b);
+const S = {fac:null, floor:null, line:null, from:null, to:null, view:'summary', st:'all', cat:null, sort:null, subF:false, subFl:false};
+Object.defineProperty(S,'day',{get(){return S.from!=null&&S.from===S.to?S.from:null}});
+const inRange = d=>(S.from==null||d>=S.from)&&(S.to==null||d<=S.to);
+const RD = ()=>DAYS.filter(inRange);
+const isRange = ()=>S.from!=null||S.to!=null;
+const rangeLabel = ()=>{if(!isRange())return 'Month to date ('+DAYS[0]+'–'+DAYS[DAYS.length-1]+' '+MON+')';const a=S.from??DAYS[0],b=S.to??DAYS[DAYS.length-1];return a===b?a+' '+MON+' '+YR:a+'–'+b+' '+MON+' '+YR};
+
+const $ = id=>document.getElementById(id);
+const fmt = (v,d=0)=>v==null||isNaN(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (v,d=1)=>v==null||!isFinite(v)?'–':(v*100).toFixed(d)+'%';
+const st = a=>a==null||!isFinite(a)?'':a<0.95?'r':a<1?'y':'g';
+const stName = {r:'Below 95% of target',y:'95–99.9% of target',g:'Met target'};
+const esc = s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayLab = d=>d+'-'+MON;
+const primary = cats=>{for(const c of CATORD) if(cats.includes(c)) return c; return 'other'};
+
+function agg(rows){
+  const a={n:rows.length,av:0,tm:0,pm:0,tq:0,qty:0,cm:0,fob:0,cost:0,mch:0,mp:0,op:0,hrs:0,days:new Set(),lines:new Set()};
+  for(const r of rows){a.av+=r.av;a.tm+=r.tm;a.pm+=r.pm;a.tq+=r.tq;a.qty+=r.qty;a.cm+=r.cm;a.fob+=r.fob;a.cost+=r.cost;a.mch+=r.mch;a.mp+=r.mp;a.op+=r.op;a.hrs+=r.hrs;a.days.add(r.d);a.lines.add(r.lid)}
+  a.te=a.av?a.tm/a.av:null; a.ae=a.av?a.pm/a.av:null; a.ach=a.tm?a.pm/a.tm:null; a.qa=a.tq?a.qty/a.tq:null;
+  a.smv=a.qty?a.pm/a.qty:null; a.cmpc=a.qty?a.cm/a.qty:null; a.cpm=a.av?a.cm/a.av:null; a.fobpc=a.qty&&a.fob?a.fob/a.qty:null; a.cmfob=a.fob?a.cm/a.fob:null; a.fobmh=a.mch&&a.fob?a.fob/a.mch:null;
+  a.amp=a.n?a.mp/a.n:null; a.aop=a.n?a.op/a.n:null; a.ahp=a.n?(a.mp-a.op)/a.n:null; a.ahrs=a.n?a.hrs/a.n:null;
+  return a;
+}
+function scopeRows(ignoreDay){
+  return R.filter(r=>(S.fac==null||r.f===S.fac)&&(S.floor==null||r.fl===S.floor)&&(S.line==null||r.lid===S.line)&&(ignoreDay||inRange(r.d)));
+}
+function remarksOf(rows){const out=[];rows.forEach(r=>r.rem.forEach(i=>out.push({i,r,x:D.rem[i]})));return out}
+
+// ---------- controls ----------
+function seg(el,items,cur,on){
+  el.innerHTML=items.map(([v,t])=>`<button data-v="${esc(v)}" aria-pressed="${String(v)===String(cur)}">${esc(t)}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.v));
+}
+function renderControls(){
+  seg($('facSeg'),[['all','All'],...D.fac.map(f=>[f.id,f.code])],S.fac??'all',v=>{S.fac=v==='all'?null:+v;S.floor=null;S.line=null;S.cat=null;render()});
+  if(S.fac!=null){
+    const fls=[...new Set(D.lines.filter(l=>l.f===S.fac).map(l=>l.fl))].sort();
+    $('floorGrp').style.display='';
+    seg($('floorSeg'),[['all','All floors'],...fls.map(x=>[x,x])],S.floor??'all',v=>{S.floor=v==='all'?null:v;S.line=null;S.cat=null;render()});
+  } else $('floorGrp').style.display='none';
+  $('viewSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.view);b.onclick=()=>{S.view=b.dataset.v;S.sort=null;render()}});
+  $('stSeg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===S.st);b.onclick=()=>{S.st=b.dataset.s;render()}});
+  const opts=DAYS.map(d=>`<option value="${d}">${d} ${MON} ${YR}</option>`).join('');
+  const fs=$('fromSel'),ts=$('toSel'); fs.innerHTML=opts; ts.innerHTML=opts;
+  fs.value=S.from??DAYS[0]; ts.value=S.to??DAYS[DAYS.length-1];
+  const upd=()=>{let a=+fs.value,b=+ts.value;if(a>b){if(document.activeElement===fs)b=a;else a=b}
+    S.from=a===DAYS[0]&&b===DAYS[DAYS.length-1]?null:a; S.to=S.from==null?null:b; render()};
+  fs.onchange=upd; ts.onchange=upd; $('rangeReset').onclick=()=>{S.from=null;S.to=null;render()};
+}
+
+// ---------- breadcrumb + KPIs ----------
+function renderCrumb(){
+  const p=[`<a data-k="root">All factories</a>`];
+  if(S.fac!=null)p.push(`<a data-k="fac">${esc(FAC[S.fac].code)} · ${esc(FAC[S.fac].name)}</a>`);
+  if(S.floor!=null)p.push(`<a data-k="floor">${esc(S.floor)}</a>`);
+  if(S.line!=null)p.push(`<b>Line ${esc(LINE[S.line].n)}</b>`);
+  p.push(`<span class="pill">${rangeLabel()}</span>`);
+  $('crumb').innerHTML=p.join(' › ');
+  $('crumb').querySelectorAll('a').forEach(a=>a.onclick=()=>{const k=a.dataset.k;if(k==='root'){S.fac=null;S.floor=null}if(k==='fac'){S.floor=null}S.line=null;S.cat=null;render()});
+}
+function lineStatusCounts(rows){
+  const by={};rows.forEach(r=>(by[r.lid]=by[r.lid]||[]).push(r));
+  const c={r:0,y:0,g:0};Object.values(by).forEach(rs=>{const s=st(agg(rs).ach);if(s)c[s]++});return c;
+}
+function renderKPIs(rows){
+  const a=agg(rows), s=st(a.ach), c=lineStatusCounts(rows);
+  $('kpis').innerHTML=[
+    ['Target efficiency',pct(a.te),'ERP target earn min ÷ available min'],
+    ['Achieved efficiency',pct(a.ae),'Earn min ÷ available min'],
+    [`Achievement vs target`,`<span class="rag ${s}">${pct(a.ach)}</span>`,stName[s]||'',`status ${s}`],
+    ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
+    ['Available min',fmt(a.av),`Earned ${fmt(a.pm)}`],
+    ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
+    ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/machine-hr<br>Pcs × style FOB price, ERP`],
+    ['Lines by status',`<span style="color:var(--critink)">▼${c.r}</span> <span style="color:var(--warnink)">●${c.y}</span> <span style="color:var(--goodink)">▲${c.g}</span>`,`${a.lines.size} lines · ${a.days.size} day(s)`],
+    ['Avg manpower / line',fmt(a.amp,1),`OP ${fmt(a.aop,1)} · HP ${fmt(a.ahp,1)} · ${fmt(a.ahrs,1)} h/day`],
+  ].map(k=>`<div class="kpi ${k[3]||''}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+}
+
+// ---------- day chart ----------
+function renderDayChart(){
+  const rows=scopeRows(true);
+  const by={};rows.forEach(r=>(by[r.d]=by[r.d]||[]).push(r));
+  const vals=DAYS.map(d=>by[d]?agg(by[d]):null);
+  const max=Math.max(1.2,...vals.filter(Boolean).map(v=>v.ach||0));
+  const y=v=>Math.min(v/max,1)*100;
+  let h=`<div class="daychart">`;
+  h+=`<div class="ref" style="bottom:${y(1)}%"><em>100%</em></div><div class="ref" style="bottom:${y(.95)}%;border-top-style:dotted"><em style="top:2px">95%</em></div>`;
+  DAYS.forEach((d,i)=>{const v=vals[i];h+=`<div class="b ${isRange()&&inRange(d)?'sel':''}" data-d="${d}" data-i="${i}">${v?`<span class="${st(v.ach)}" style="height:${y(v.ach)}%"></span>`:''}</div>`});
+  h+=`</div><div class="dlab">${DAYS.map(d=>`<div>${d}</div>`).join('')}</div>`;
+  $('dayChart').innerHTML=h;
+  $('dayChart').querySelectorAll('.b').forEach(b=>{
+    const v=vals[+b.dataset.i], d=+b.dataset.d;
+    b.onmousemove=e=>tip(e,v?`<b>${d} ${MON}</b><br>Target eff ${pct(v.te)} · Achieved ${pct(v.ae)}<br>Achievement ${pct(v.ach)} (${stName[st(v.ach)]})<br>${fmt(v.qty)} pcs of ${fmt(v.tq)} · ${v.lines.size} lines`:`<b>${d} ${MON}</b><br>No data in ERP`);
+    b.onmouseleave=hideTip; b.onclick=()=>{if(S.day===d){S.from=null;S.to=null}else{S.from=d;S.to=d}render()};
+  });
+}
+
+// ---------- reasons ----------
+function renderReasons(rows){
+  const bad=rows.filter(r=>st(r.tm?r.pm/r.tm:null)==='r'||st(r.tm?r.pm/r.tm:null)==='y');
+  const cnt={},loss={};let none=0;
+  bad.forEach(r=>{
+    if(!r.rem.length){none++;return}
+    const ps=new Set(r.rem.map(i=>primary(D.rem[i][4])));
+    ps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
+    r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);loss[p]=(loss[p]||0)+x[5]}});
+  });
+  const items=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const max=Math.max(1,...items.map(x=>x[1]));
+  items.push(['__none',none]);
+  $('reasonHint').innerHTML=`${fmt(bad.length)} line-days below 100% of target (▼ red + ● yellow). Counted by the main reason written on the hourly production board. Click a reason to list the line-days.`;
+  $('reasonBars').innerHTML=items.map(([k,v])=>`<div class="row ${S.cat===k?'sel':''}" data-k="${k}"><div class="lab">${k==='__none'?'<i>No remark written</i>':esc(CATL[k])}</div><div class="track">${k==='__none'?`<div style="font-size:11px;color:var(--ink3);padding-left:4px;line-height:14px">${pct(v/Math.max(1,bad.length),0)} of below-target line-days</div>`:`<div class="fill" style="width:${v/max*100}%"></div>`}</div><div class="val">${v}${loss[k]?` · ${fmt(loss[k]/60,0)}h`:''}</div></div>`).join('')
+    +`<div class="muted" style="font-size:11px;margin-top:6px">Number = line-days · hours = loss time written in remarks (where stated).</div>`;
+  $('reasonBars').querySelectorAll('.row').forEach(el=>el.onclick=()=>{S.cat=S.cat===el.dataset.k?null:el.dataset.k;renderReasonList(rows);renderReasons(rows)});
+  renderReasonList(rows);
+}
+function renderReasonList(rows){
+  const box=$('reasonList');
+  if(!S.cat){box.style.display='none';return}
+  const sel=rows.filter(r=>{const s=st(r.tm?r.pm/r.tm:null);if(s!=='r'&&s!=='y')return false;
+    if(S.cat==='__none')return !r.rem.length; return r.rem.some(i=>primary(D.rem[i][4])===S.cat)}).sort((a,b)=>a.d-b.d||a.lid-b.lid);
+  box.style.display='';
+  box.innerHTML=`<h2>${S.cat==='__none'?'Below target, no remark written':esc(CATL[S.cat])} <span class="pill">${sel.length} line-days</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="closeCat">close ✕</a></h2>
+  <div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Date</th><th class="l">Factory</th><th class="l">Floor</th><th class="l">Line</th><th class="l">Buyer / Style</th><th>Tgt eff</th><th>Ach eff</th><th>Achv %</th><th class="l">Remarks (hourly board)</th></tr></thead><tbody>
+  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
+  $('closeCat').onclick=()=>{S.cat=null;render()};
+  box.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const l=LINE[+tr.dataset.l];S.fac=l.f;S.floor=l.fl;S.line=l.id;S.from=null;S.to=null;S.cat=null;render();$('detail').scrollIntoView({behavior:'smooth'})});
+}
+function styleTxt(r){return r.sty.map(s=>[s[0],s[1]].filter(Boolean).join(' · ')).join(' + ')}
+function remHtml(r,showNone=true){
+  if(!r.rem.length){const s=st(r.tm?r.pm/r.tm:null);return (showNone&&(s==='r'))?`<span class="noreason">No remark on hourly board</span>`:''}
+  return r.rem.map(i=>{const x=D.rem[i];return `<div>${x[4].map(c=>`<span class="tag ${c==='other'?'other':''}">${esc(CATL[c])}</span>`).join('')}${x[5]>0?`<span class="tag" style="background:#fdeee4;color:#8a3b12">${fmt(x[5])} min</span>`:x[5]===-1?`<span class="tag" style="background:#fdeee4;color:#8a3b12">ongoing</span>`:''}<br><span class="t">${esc(x[2])}</span> <span class="u">— ${esc(x[3])}</span>${x[6]?`<br><span class="u" style="color:var(--teal)">IE note: ${esc(x[6])}</span>`:''}</div>`}).join('');
+}
+
+// ---------- main table ----------
+const COLS=[
+  ['days','Days','n'],['amp','Avg MP','1'],['aop','OP','1'],['ahp','HP','1'],['ahrs','Hrs/day','1'],['smv','Avg SMV','2'],
+  ['tq','Target pcs','0'],['qty','Achieved pcs','0'],['qa','Pcs achv %','p'],['av','Avail min','0'],['tm','Target earn min','0'],['pm','Earn min','0'],
+  ['te','Target eff','p'],['ae','Achieved eff','rag'],['ach','Achv vs tgt','p'],['cm','CM US$','0'],['cmpc','CM/pc US$','3'],['cpm','CM US$/avail min','4'],['fob','FOB US$','0'],['fobpc','FOB/pc US$','2'],['cmfob','CM % of FOB','p'],['fobmh','FOB US$/MC-hr','2']];
+function cell(a,c){
+  const v=c[0]==='days'?a.days.size:a[c[0]];
+  if(c[2]==='p')return `<td>${pct(v)}</td>`;
+  if(c[2]==='c')return `<td>${fmt(v*100,2)}</td>`;
+  if(c[2]==='rag'){const s=st(a.ach);return `<td class="ragcell ${s}"><span class="rag ${s}" title="${stName[s]||''}">${pct(v)}</span></td>`}
+  if(c[2]==='n')return `<td>${v}</td>`;
+  return `<td>${fmt(v,+c[2])}</td>`;
+}
+function stripHtml(rows){
+  const by={};rows.forEach(r=>by[r.d]=r);
+  let c={r:0,y:0,g:0};
+  const s=RD().map(d=>{const r=by[d];if(!r)return `<i title="${d} ${MON}: no data"></i>`;const x=st(r.tm?r.pm/r.tm:null);c[x]++;return `<i class="${x}" title="${d} ${MON}: ${pct(r.pm/r.tm)} of target"></i>`}).join('');
+  return `<span class="strip">${s}</span> <span class="cnt">▼${c.r} ●${c.y} ▲${c.g}</span>`;
+}
+function topReason(rows){
+  const cnt={};rows.forEach(r=>{const s=st(r.tm?r.pm/r.tm:null);if(s==='r'||s==='y')new Set(r.rem.map(i=>primary(D.rem[i][4]))).forEach(p=>cnt[p]=(cnt[p]||0)+1)});
+  const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  return e.map(([k,v])=>`<span class="tag ${k==='other'?'other':''}">${esc(CATL[k])} ×${v}</span>`).join('')||'<span class="muted">–</span>';
+}
+function renderTable(rows){
+  let groups, level, title, hint;
+  const lineMode = S.view==='lines' || S.floor!=null;
+  if(S.line!=null){ $('tbl').closest('.card').style.display='none'; return }
+  $('tbl').closest('.card').style.display='';
+  if(lineMode){level='line';groups=groupBy(rows,r=>r.lid)}
+  else if(S.fac!=null){level='floor';groups=groupBy(rows,r=>r.fl)}
+  else {level='fac';groups=groupBy(rows,r=>r.f)}
+  let list=Object.entries(groups).map(([k,rs])=>({k,rs,a:agg(rs)}));
+  if(S.st!=='all')list=list.filter(x=>st(x.a.ach)===S.st);
+  const sk=S.sort;
+  if(sk){list.sort((x,y)=>{const vx=sk.k==='name'?nameOf(level,x.k):(sk.k==='days'?x.a.days.size:x.a[sk.k]),vy=sk.k==='name'?nameOf(level,y.k):(sk.k==='days'?y.a.days.size:y.a[sk.k]);return (vx>vy?1:vx<vy?-1:0)*sk.dir})}
+  else if(level==='line')list.sort((x,y)=>(x.a.ach??9)-(y.a.ach??9));
+  else list.sort((x,y)=>String(nameOf(level,x.k)).localeCompare(String(nameOf(level,y.k)),undefined,{numeric:true}));
+  title=level==='fac'?'Factory summary':level==='floor'?'Floor summary — '+FAC[S.fac].code:'Line-wise'+(S.floor?' — '+FAC[S.fac].code+' '+S.floor:S.fac!=null?' — '+FAC[S.fac].code:' — all factories');
+  hint=level==='line'?'Sorted worst first by achievement vs target. Click a line for day-by-day detail, hourly output and remarks. Click a header to sort.':'Click a row to drill down. Click a header to sort.';
+  $('tblTitle').textContent=title+' · '+rangeLabel(); $('tblHint').textContent=hint;
+  const extra=level==='line'?['Factory','Floor']:[];
+  const so=$('subOpts'); so.style.display=level==='line'?'':'none';
+  $('subF').checked=S.subF; $('subFl').checked=S.subFl;
+  $('subF').onchange=e=>{S.subF=e.target.checked;renderTable(rows)};
+  $('subFl').onchange=e=>{S.subFl=e.target.checked;renderTable(rows)};
+  const grouped=level==='line'&&(S.subF||S.subFl);
+  if(grouped){const fo=Object.fromEntries(D.fac.map((f,i)=>[f.id,i]));const pos=new Map(list.map((x,i)=>[x,i]));
+    list.sort((x,y)=>{const a=LINE[x.k],b=LINE[y.k];return (fo[a.f]-fo[b.f])||(S.subFl?a.fl.localeCompare(b.fl,undefined,{numeric:true}):0)||(pos.get(x)-pos.get(y))})}
+  const subRow=(cls,label,l,rs)=>{const a=agg(rs);return `<tr class="sub ${cls}"><td class="l name">${esc(label)}</td><td class="l">${FAC[l.f].code}</td><td class="l">${cls==='fac'?'All floors':esc(l.fl)}</td>${COLS.map(c=>cell(a,c)).join('')}${!S.day?`<td class="l">${stripAgg(rs)}</td>`:''}<td class="l">${topReason(rs)}</td>${S.day?'<td></td>':''}</tr>`};
+  let h=`<thead><tr><th class="l" data-k="name">${{fac:'Factory',floor:'Floor',line:'Line'}[level]}</th>${extra.map(x=>`<th class="l">${x}</th>`).join('')}${COLS.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')}${!S.day?'<th class="l">Daily status</th>':''}<th class="l">Main reasons (red/yellow days)</th>${S.day&&level==='line'?'<th class="l">Remarks</th>':''}</tr></thead><tbody>`;
+  for(let i=0;i<list.length;i++){
+    const x=list[i];
+    const l=level==='line'?LINE[x.k]:null;
+    h+=`<tr class="click" data-k="${esc(x.k)}"><td class="l name">${esc(nameOf(level,x.k))}</td>${l?`<td class="l">${FAC[l.f].code}</td><td class="l">${esc(l.fl)}</td>`:''}${COLS.map(c=>cell(x.a,c)).join('')}${!S.day?`<td class="l">${level==='line'?stripHtml(x.rs):stripAgg(x.rs)}</td>`:''}<td class="l">${topReason(x.rs)}</td>${S.day&&level==='line'?`<td class="rem">${remHtml(x.rs[0])}</td>`:''}</tr>`;
+    if(grouped){
+      const nx=list[i+1]?LINE[list[i+1].k]:null;
+      const endFloor=!nx||nx.f!==l.f||nx.fl!==l.fl, endFac=!nx||nx.f!==l.f;
+      if(S.subFl&&endFloor){const rs=list.filter(y=>{const m=LINE[y.k];return m.f===l.f&&m.fl===l.fl}).flatMap(y=>y.rs);h+=subRow('floor',`Σ ${FAC[l.f].code} · ${l.fl} total`,l,rs)}
+      if(S.subF&&endFac){const rs=list.filter(y=>LINE[y.k].f===l.f).flatMap(y=>y.rs);h+=subRow('fac',`Σ ${FAC[l.f].code} factory total`,l,rs)}
+    }
+  }
+  const t=agg(list.flatMap(x=>x.rs));
+  h+=`</tbody><tfoot><tr class="tot"><td class="l">Total</td>${extra.map(()=>'<td></td>').join('')}${COLS.map(c=>cell(t,c)).join('')}${!S.day?'<td></td>':''}<td></td>${S.day&&level==='line'?'<td></td>':''}</tr></tfoot>`;
+  $('tbl').innerHTML=h;
+  $('tbl').querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort={k,dir:S.sort&&S.sort.k===k?-S.sort.dir:(k==='name'?1:-1)};renderTable(rows)});
+  $('tbl').querySelectorAll('tbody tr.click').forEach(tr=>tr.onclick=()=>{
+    const k=tr.dataset.k;
+    if(level==='fac'){S.fac=+k}else if(level==='floor'){S.floor=k}else{const l=LINE[+k];S.fac=l.f;S.floor=l.fl;S.line=l.id}
+    S.cat=null;render(); if(level==='line')$('detail').scrollIntoView({behavior:'smooth'});
+  });
+}
+function stripAgg(rows){
+  const by={};rows.forEach(r=>(by[r.d]=by[r.d]||[]).push(r));
+  return `<span class="strip">${RD().map(d=>{if(!by[d])return `<i title="${d} ${MON}: no data"></i>`;const a=agg(by[d]);return `<i class="${st(a.ach)}" title="${d} ${MON}: ${pct(a.ach)} of target"></i>`}).join('')}</span>`;
+}
+function groupBy(rows,f){const o={};rows.forEach(r=>(o[f(r)]=o[f(r)]||[]).push(r));return o}
+function nameOf(level,k){return level==='fac'?FAC[k].code+' — '+FAC[k].name:level==='floor'?k:LINE[k].n}
+
+// ---------- line detail ----------
+function renderDetail(){
+  const box=$('detail');
+  if(S.line==null){box.style.display='none';return}
+  box.style.display='';
+  const l=LINE[S.line];
+  const rows=R.filter(r=>r.lid===S.line).sort((a,b)=>a.d-b.d);
+  const show=rows.filter(r=>inRange(r.d));
+  const a=agg(rows), s=st(a.ach);
+  const styles=[...new Map(rows.flatMap(r=>r.sty).map(x=>[x[1],x])).values()];
+  // hourly insights
+  let h1=[],below=0,hcount=0;
+  rows.forEach(r=>{if(r.ht>0&&r.sty.length===1&&r.hs.length){h1.push(r.hs[0]/r.ht);r.hs.forEach(v=>{if(v>0){hcount++;if(v<r.ht)below++}})}});
+  const h1a=h1.length?h1.reduce((x,y)=>x+y,0)/h1.length:null;
+  let html=`<h2>Line ${esc(l.n)} <span class="pill">${FAC[l.f].code} · ${esc(l.fl)}</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="backLine">◂ back to ${esc(l.fl)}</a></h2>
+  <div class="kpis" style="margin-top:10px">
+   <div class="kpi"><div class="k">Target eff</div><div class="v">${pct(a.te)}</div><div class="s">${a.days.size} days with data</div></div>
+   <div class="kpi"><div class="k">Achieved eff</div><div class="v">${pct(a.ae)}</div><div class="s">${fmt(a.pm)} earn min</div></div>
+   <div class="kpi status ${s}"><div class="k">Achievement vs target</div><div class="v"><span class="rag ${s}">${pct(a.ach)}</span></div><div class="s">${stName[s]||''}</div></div>
+   <div class="kpi"><div class="k">Pieces</div><div class="v">${fmt(a.qty)}</div><div class="s">of ${fmt(a.tq)} · ${pct(a.qa)}</div></div>
+   <div class="kpi"><div class="k">CM earned (US$)</div><div class="v">$${fmt(a.cm)}</div><div class="s">US$ ${fmt(a.cmpc,3)}/pc · ${pct(a.cmfob)} of FOB</div></div>
+   <div class="kpi"><div class="k">FOB earned (US$)</div><div class="v">$${fmt(a.fob)}</div><div class="s">US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/MC-hr</div></div>
+   <div class="kpi"><div class="k">1st-hour output</div><div class="v">${pct(h1a,0)}</div><div class="s">of hourly target (avg)</div></div>
+   <div class="kpi"><div class="k">Hours below hourly target</div><div class="v">${hcount?pct(below/hcount,0):'–'}</div><div class="s">${below} of ${hcount} working hours</div></div>
+  </div>
+  <div class="hint">Styles this month: ${styles.map(x=>`<span class="tag">${esc(x[0])} · ${esc(x[1])} · ${esc(x[2])} · SMV ${x[3]}</span>`).join(' ')}</div>
+  <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Date</th><th class="l">Buyer · Style · Item</th><th>SMV</th><th>Run day</th><th>MP (OP/HP)</th><th>Hrs</th><th>Hourly tgt</th><th class="l">Hourly output</th><th>Target pcs</th><th>Achieved pcs</th><th>Avail min</th><th>Earn min</th><th>Target eff</th><th>Achieved eff</th><th>Achv vs tgt</th><th>CM US$</th><th>FOB US$</th><th>FOB/pc</th><th>CM % FOB</th><th class="l">Reason (hourly board remarks)</th></tr></thead><tbody>`;
+  for(const r of show){
+    const ac=r.tm?r.pm/r.tm:null, x=st(ac);
+    const mx=Math.max(r.ht||0,...r.hs,1);
+    const hb=r.hs.map((v,i)=>`<i class="${r.ht&&v>0&&v<r.ht?'lo':''}" style="height:${Math.max(2,v/mx*22)}px" title="Hour ${i+1}: ${v} pcs${r.ht?' (target '+r.ht+')':''}"></i>`).join('');
+    const rd=r.sty.map(s=>s[4]).filter(v=>v!=null);
+    html+=`<tr><td class="l">${dayLab(r.d)}</td><td class="l" style="white-space:normal;min-width:200px;max-width:260px;font-size:11.5px">${r.sty.map(s=>esc([s[0],s[1],s[2]].join(' · '))).join('<br>')||'–'}</td><td>${fmt(r.smv,2)}</td><td>${rd.join(' / ')||'–'}</td><td>${r.mp} <span class="muted">(${r.op}/${r.mp-r.op})</span></td><td>${fmt(r.hrs,1)}</td><td>${r.ht||'–'}</td><td class="l"><span class="hourly">${hb}</span></td><td>${fmt(r.tq)}</td><td>${fmt(r.qty)}</td><td>${fmt(r.av)}</td><td>${fmt(r.pm)}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${x}"><span class="rag ${x}" title="${stName[x]}">${pct(r.pm/r.av)}</span></td><td>${pct(ac)}</td><td>${fmt(r.cm)}</td><td>${r.fob?fmt(r.fob):'–'}</td><td>${r.fob&&r.qty?fmt(r.fob/r.qty,2):'–'}</td><td>${r.fob?pct(r.cm/r.fob):'–'}</td><td class="rem">${remHtml(r)}</td></tr>`;
+  }
+  html+=`</tbody></table></div><div class="legend"><span><span class="hourly"><i style="height:12px"></i></span> hourly output</span><span><span class="hourly"><i class="lo" style="height:12px"></i></span> hour below hourly target</span><span>Run day = days since the style's first output on this line (learning curve)</span></div>`;
+  box.innerHTML=html;
+  $('backLine').onclick=()=>{S.line=null;render()};
+}
+
+// ---------- insights ----------
+function renderInsights(){
+  const rows=scopeRows(false);
+  const by=groupBy(rows,r=>r.lid);
+  const L=Object.entries(by).map(([k,rs])=>({l:LINE[k],a:agg(rs),rs}));
+  const out=[];
+  const a=agg(rows);
+  out.push(`Selection achieved <b>${pct(a.ae)}</b> efficiency against a target of <b>${pct(a.te)}</b> — <b>${pct(a.ach)}</b> of target (${stName[st(a.ach)]||'–'}). Short-fall: <b>${fmt(a.tm-a.pm)}</b> earn minutes ≈ <b>${fmt((a.tm-a.pm)/ (a.smv||1))}</b> pcs at the average SMV ${fmt(a.smv,2)}.`);
+  if(!S.line&&L.length>1){
+    const worst=L.filter(x=>x.a.ach!=null).sort((x,y)=>x.a.ach-y.a.ach).slice(0,5);
+    out.push(`Weakest lines: ${worst.map(x=>`<b>${esc(x.l.n)}</b> (${FAC[x.l.f].code}, ${pct(x.a.ach,0)})`).join(', ')}.`);
+    if(!S.day){
+      const rep=L.map(x=>({x,n:x.rs.filter(r=>st(r.pm/r.tm)==='r').length,d:x.rs.length})).filter(o=>o.d>=5&&o.n/o.d>=0.6).sort((p,q)=>q.n/q.d-p.n/p.d);
+      if(rep.length)out.push(`<b>${rep.length}</b> line(s) were red on 60%+ of their working days — a chronic gap, not a one-day event: ${rep.slice(0,8).map(o=>`${esc(o.x.l.n)} (${o.n}/${o.d})`).join(', ')}${rep.length>8?' …':''}.`);
+    }
+  }
+  // learning curve
+  const lc={a:[],b:[]};rows.forEach(r=>{if(r.sty.length!==1)return;const rd=r.sty[0][4];if(rd==null)return;(rd<=3?lc.a:lc.b).push(r)});
+  if(lc.a.length&&lc.b.length){const x=agg(lc.a),y=agg(lc.b);out.push(`Learning curve: line-days on run day 1–3 of a style achieved <b>${pct(x.ae)}</b> efficiency (${pct(x.ach,0)} of target) vs <b>${pct(y.ae)}</b> (${pct(y.ach,0)} of target) from day 4 onward (${lc.a.length} vs ${lc.b.length} line-days).`)}
+  // SMV bands
+  const band=s=>s<6?'< 6':s<10?'6–10':s<15?'10–15':'15+';
+  const sb=groupBy(rows.filter(r=>r.smv),r=>band(r.smv));
+  const sbs=['< 6','6–10','10–15','15+'].filter(k=>sb[k]).map(k=>{const x=agg(sb[k]);return `SMV ${k}: ${pct(x.ae)} (${pct(x.ach,0)} of tgt)`});
+  if(sbs.length>1)out.push(`Efficiency by SMV band — ${sbs.join(' · ')}.`);
+  // remarks coverage
+  const red=rows.filter(r=>st(r.pm/r.tm)==='r');const nr=red.filter(r=>!r.rem.length).length;
+  if(red.length)out.push(`Remarks discipline: <b>${nr}</b> of ${red.length} red line-days (${pct(nr/red.length,0)}) have no remark on the hourly production board, so the reason for those losses is not recorded.`);
+  // hourly first hour
+  let h1=[];rows.forEach(r=>{if(r.ht>0&&r.sty.length===1&&r.hs.length)h1.push(r.hs[0]/r.ht)});
+  if(h1.length)out.push(`Average 1st-hour output is <b>${pct(h1.reduce((x,y)=>x+y,0)/h1.length,0)}</b> of the hourly target — slow starts pull the whole day down.`);
+  $('insights').innerHTML=out.map(x=>`<li>${x}</li>`).join('');
+}
+
+// ---------- tooltip ----------
+function tip(e,h){const t=$('tip');t.innerHTML=h;t.style.display='block';const x=Math.min(e.clientX+14,innerWidth-330);t.style.left=x+'px';t.style.top=(e.clientY+14)+'px'}
+function hideTip(){$('tip').style.display='none'}
+
+function render(){
+  renderControls();renderCrumb();
+  const rows=scopeRows(false);
+  renderKPIs(rows);renderDayChart();renderReasons(rows);renderTable(rows);renderDetail();renderInsights();
+}
+function dataFixNote(){
+  const FC=Object.fromEntries(D.fac.map(f=>[f.id,f.code]));
+  const grp=(arr)=>{const g={};arr.forEach(([d,f,n])=>{const k=FC[f]+' '+d+' '+MON;(g[k]=g[k]||[]).push(n)});return Object.entries(g).map(([k,v])=>`${k} (${v.length} line${v.length>1?'s':''})`).join(', ')};
+  let t='';
+  if(D.patched&&D.patched.length)t+=` <b>Data fixes:</b> on ${grp(D.patched)} the ERP Sewing Efficiency Report shows zero output, so pieces, earn min, available min and CM for those line-days are taken from the ERP Daily Sewing Efficiency Report.`;
+  if(D.missingRows&&D.missingRows.length)t+=` Line-days in the Daily report but missing from the Efficiency report are left out: ${D.missingRows.map(([d,f,n])=>`${FC[f]} ${n} (${d} ${MON})`).join(', ')}.`;
+  return t;
+}
+$('sub').textContent=`Line-wise sewing efficiency, ${DAYS[0]}–${DAYS[DAYS.length-1]} ${MON} ${YR} · EKL, BC, TEX1, TEX2, EKGL, CAL (EKLB & EDFL excluded) · Source: Click ERP Sewing Efficiency Report + Hourly Realtime Sewing Production Board`;
+$('foot').innerHTML=`<b>How to read:</b> Target eff = ERP target earn minutes ÷ available minutes. Achieved eff = earned minutes (pcs × SMV) ÷ available minutes (manpower × hours × 60). The achieved-efficiency cell is coloured by achieved ÷ target: <span class="rag r">below 95%</span> <span class="rag y">95–99.9%</span> <span class="rag g">100%+</span>. Reasons come from the remarks written against each line on the hourly production board and are grouped by keyword; the original text is always shown. Loss minutes are as written by the floor and are not verified.<br><b>Money:</b> all values in US$. FOB earned = pieces sewn × the style's FOB price, and CM earned = pieces × CM, both from the ERP Daily Sewing Efficiency Report. CM % of FOB = CM earned ÷ FOB earned. FOB per machine-hour = FOB earned ÷ (operators × working hours).<br><b>Data coverage (days with data in ERP):</b> ${Object.entries(D.days).map(([k,v])=>`${k} ${v.length} days`).join(' · ')}. Lost-minute (NPT) field in ERP is 0 for every line, so it is not used.${dataFixNote()}<br>Generated ${new Date('2026-12-02T13:25+06:00').toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})} · Tahmidur Rahman, Manager IE &amp; Planning`;
+render();
+</script>
+</body>
+</html>
