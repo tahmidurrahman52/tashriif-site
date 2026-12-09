@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Log in · My Analysis · Tahmidur Rahman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2744;--navy2:#1a3a5c;--navy3:#1d4a7a;--sky:#8ab8e0;--ice:#e8f0f8;--ink:#1e2a3a;--muted:#4a6080;--line:#dde5ef;--bad:#b42318;--bad-bg:#fdecea;
+  --display:'Playfair Display',Georgia,serif;--body:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);color:var(--ink);min-height:100vh;background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--navy3));display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px max(20px,env(safe-area-inset-left,0px));font-size:13px}
+.top a{color:#c5ddf0;text-decoration:none}.top a:hover{color:#fff}
+main{flex:1;display:grid;place-items:center;padding:20px 16px 60px}
+.card{width:100%;max-width:400px;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:30px 28px 26px}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--navy3);font-weight:600}
+h1{font-family:var(--display);font-size:28px;color:var(--navy);margin-top:6px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin-top:6px}
+form{margin-top:22px;display:grid;gap:14px}
+label{font-size:12.5px;font-weight:600;color:var(--navy2);display:grid;gap:6px}
+input[type=text],input[type=password]{font:inherit;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--ink);width:100%}
+input:focus{outline:2px solid var(--sky);outline-offset:1px;background:#fff}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font:600 12px var(--body);cursor:pointer;padding:6px 8px}
+.rem{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--muted);font-size:13px}
+.btn{font:600 15px var(--body);border-radius:10px;padding:12px;cursor:pointer;border:1px solid transparent;width:100%}
+.primary{background:var(--navy2);color:#fff}.primary:hover{background:var(--navy)}.primary:disabled{opacity:.7;cursor:wait}
+.or{display:flex;align-items:center;gap:10px;color:#94a3b8;font-size:12px;margin:18px 0 14px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.ghost{background:#fff;color:var(--navy2);border-color:#c9d6e5}.ghost:hover{background:var(--ice)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+.err{display:none;background:var(--bad-bg);color:var(--bad);border-radius:9px;padding:9px 12px;font-size:13px}
+.err.on{display:block}
+.info{background:var(--ice);color:var(--navy2);border-radius:9px;padding:9px 12px;font-size:13px;margin-top:16px}
+footer{text-align:center;color:#8fb2d3;font-size:12px;padding:0 0 22px}
+</style>
+</head>
+<body>
+<div class="top"><a href="/">← Tahmidur Rahman</a><a href="/cv/">My CV</a></div>
+<main>
+  <div class="card">
+    <div class="eyebrow">My Analysis</div>
+    <h1>Log in</h1>
+    <p class="sub">The analysis dashboards hold live factory data. Log in to see it, or look around as a guest.</p>
+    <div class="info" id="already" hidden></div>
+    <form id="f" autocomplete="on">
+      <div class="err" id="err" role="alert"></div>
+      <label>User ID<input type="text" id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Password<span class="pw"><input type="password" id="p" name="password" autocomplete="current-password" required><button type="button" id="show">Show</button></span></label>
+      <label class="rem"><input type="checkbox" id="rem"> Keep me signed in on this device</label>
+      <button class="btn primary" id="go" type="submit">Log in</button>
+    </form>
+    <div class="or">or</div>
+    <button class="btn ghost" id="guest" type="button">Continue as guest</button>
+    <p class="note">Guests see how each analysis is laid out. Numbers and names are hidden.</p>
+  </div>
+</main>
+<footer>© 2026 Tahmidur Rahman</footer>
+<script src="/assets/gate.js" data-role="login"></script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), next=q.get('next')||'/analysis/';
+  if(!/^\/analysis(\/|$)/.test(next)) next='/analysis/';
+  var err=document.getElementById('err'), go=document.getElementById('go');
+  function show(m){err.textContent=m;err.classList.add('on')}
+  if(q.get('r')==='expired') show('Your session has ended. Please log in again.');
+  if(TSAuth.status()==='user'){var a=document.getElementById('already');a.hidden=false;
+    a.innerHTML='You are signed in as <b>'+(TSAuth.user()||'').replace(/[<>&"]/g,'')+'</b>. <a href="'+next+'">Continue →</a>';}
+  document.getElementById('show').onclick=function(){var p=document.getElementById('p');var t=p.type==='password';p.type=t?'text':'password';this.textContent=t?'Hide':'Show'};
+  document.getElementById('f').onsubmit=async function(e){
+    e.preventDefault();err.classList.remove('on');go.disabled=true;go.textContent='Checking…';
+    try{
+      var ok=await TSAuth.login(document.getElementById('u').value,document.getElementById('p').value,document.getElementById('rem').checked);
+      if(ok){location.replace(next);return}
+      show('Wrong User ID or password.');
+    }catch(x){show('Could not log in. Check your connection and try again.')}
+    go.disabled=false;go.textContent='Log in';
+  };
+  document.getElementById('guest').onclick=function(){TSAuth.guest();location.href=next};
+})();
+</script>
+</body>
+</html>
