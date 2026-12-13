@@ -118,7 +118,12 @@ for j in d['jobs']:
             fixed.append(f"{j['j']} {t}")
             p = a
         T.append((TIX[t], pdate(p), pdate(a)))
-    T = [x for x in T if x[1] and x[1] >= START]
+    # START is judged per JOB by its Ex-Factory TNA date (Tahmid, 13 Dec 2026): a job shipping from May-26 on keeps
+    # all its tasks, even ones dated before May (e.g. an early Fabric Booking), so a shipment month shows the same
+    # number of Fabric Booking and Ex-Factory tasks. Jobs without an Ex-Factory task fall back to the per-task rule.
+    T = [x for x in T if x[1]]
+    exf = next((p for ti, p, _ in T if ti == TIX["Ex-Factory Date"]), None)
+    T = ([] if exf < START else T) if exf else [x for x in T if x[1] >= START]
     if not T:
         continue
     ji = len(jobs)
