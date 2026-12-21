@@ -239,12 +239,12 @@ function lineStatusCounts(rows){
   const c={r:0,y:0,g:0};Object.values(by).forEach(rs=>{const s=st(agg(rs).ach);if(s)c[s]++});return c;
 }
 function lossAgg(rows){
-  const o={noRemH:0,effAv:0,nptMan:0,nptH:0,nptUsd:0,nptDays:0,effMin:0,effUsd:0,haveCpm:true,chg:0,runSum:0,runN:0};
+  const o={over:0,noRemH:0,effAv:0,nptMan:0,nptH:0,nptUsd:0,nptDays:0,effMin:0,effUsd:0,haveCpm:true,chg:0,runSum:0,runN:0};
   rows.forEach(r=>{
     if(!r.cpmA)o.haveCpm=false;
     if(r.tm&&r.pm<r.tm){o.effMin+=r.tm-r.pm;o.effAv+=(r.tm-r.pm)/r.tm*r.av;o.effUsd+=(r.tm-r.pm)/r.tm*r.av*r.cpmA}
     const x=st(r.tm?r.pm/r.tm:null);
-    if(x==='r'||x==='y'){const n=nptSplit(r);o.noRemH+=n.__none||0;const h=stated_sum(n)-(n.__none||0);if(h>0){o.nptH+=h;o.nptDays++;o.nptMan+=h*60*r.mp;o.nptUsd+=h*60*r.mp*r.cpmA}}
+    if(x==='r'||x==='y'){const n=nptSplit(r);o.noRemH+=n.__none||0;if(stated_sum(n)>r.hrs+0.01)o.over++;const h=stated_sum(n)-(n.__none||0);if(h>0){o.nptH+=h;o.nptDays++;o.nptMan+=h*60*r.mp;o.nptUsd+=h*60*r.mp*r.cpmA}}
   });
   // style changes: styles whose first output on the line falls inside the selected days; avg run day = days each line-style has run
   const mm=D.month.slice(5,7), pairs={};
@@ -265,7 +265,7 @@ function renderKPIs(rows){
     ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
     ['Avg SMV',fmt(a.smv,2),`${fmt(a.qty)} pcs · ${fmt(a.pm)} earn min`],
     ['Efficiency loss',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effMin)} earn min<br>${fmt(L.effAv)} avail min lost`],
-    ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan)} avail min<br>${fmt(L.nptDays)} line-days · no remark ${fmt(L.noRemH,1)} line-h`],
+    ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan)} avail min<br>${fmt(L.nptDays)} line-days · no remark ${fmt(L.noRemH,1)} line-h${L.over?`<br><b style="color:var(--critink)">⚠ ${L.over} line-day${L.over>1?'s':''}: NPT above working hours</b>`:''}`],
     ['Style change',fmt(L.chg),`Avg style run day ${L.runN?fmt(L.runSum/L.runN,1):'–'}<br>${fmt(L.pairs)} line-styles`],
     ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
     ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/machine-hr`],
@@ -306,10 +306,10 @@ function nptSplit(r){
   const stopped=cats.includes('unrest')?Math.max(0,(MEDH[r.f+'|'+r.d]||r.hrs)-r.hrs):0;
   const out={};
   if(!cats.length){out.__none=short;return r._npt=out}
-  const stated={};r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);stated[p]=(stated[p]||0)+Math.min(x[5]/60,Math.max(r.hrs,1))}});
-  // NPT of a line-day never exceeds its lost time (shortfall + stopped hours); written loss times are scaled down to fit
-  const total=short+stopped, st0=stated_sum(stated), f=st0>total&&st0>0?total/st0:1;
-  for(const k in stated)out[k]=stated[k]*f;
+  const stated={};r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);stated[p]=(stated[p]||0)+x[5]/60}});
+  // NPT is counted against 100% of the line's time: written loss times are taken as written
+  const total=Math.max(short+stopped,stated_sum(stated));
+  Object.assign(out,stated);
   if(stopped)out.unrest=Math.max(out.unrest||0,stopped);
   let left=total-stated_sum(out);
   const free=cats.filter(c=>!(c in out));
@@ -345,7 +345,7 @@ function renderReasonList(rows){
   box.style.display='';
   box.innerHTML=`<h2>${S.cat==='__none'?'Below target, no remark written':esc(CATL[S.cat])} <span class="pill">${sel.length} line-days · NPT ${fmt(sel.reduce((a,r)=>a+(nptSplit(r)[S.cat]||0),0),1)} h</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="closeCat">close ✕</a></h2>
   <div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Date</th><th class="l">Factory</th><th class="l">Floor</th><th class="l">Line</th><th class="l">Buyer / Style</th><th>Tgt eff</th><th>Ach eff</th><th>Achv %</th><th>Hrs</th><th>NPT h</th><th class="l">Remarks (hourly board)</th></tr></thead><tbody>
-  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td>${fmt(r.hrs,1)}</td><td>${fmt(nptSplit(r)[S.cat]||0,1)}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
+  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td>${fmt(r.hrs,1)}</td><td${stated_sum(nptSplit(r))>r.hrs+0.01?' style="color:var(--critink);font-weight:700" title="NPT above working hours"':''}>${fmt(nptSplit(r)[S.cat]||0,1)}${stated_sum(nptSplit(r))>r.hrs+0.01?' ⚠':''}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
   $('closeCat').onclick=()=>{S.cat=null;render()};
   box.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const l=LINE[+tr.dataset.l];S.fac=l.f;S.floor=l.fl;S.line=l.id;S.from=null;S.to=null;S.cat=null;render();$('detail').scrollIntoView({behavior:'smooth'})});
 }
