@@ -15,6 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px 28px 18px}
+header .logo{height:34px;width:auto;display:block;margin-bottom:10px;filter:brightness(0) invert(1)}
 header .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9fc3d9}
 header h1{margin:4px 0 4px;font-size:24px;font-weight:600}
 header .sub{color:#c8d6e5;font-size:13px}
@@ -69,7 +70,7 @@ td.ragcell.r{background:var(--critbg)} td.ragcell.y{background:var(--warnbg)} td
 .rem .t{color:var(--ink)}
 .rem .u{color:var(--ink3);font-size:11px}
 .noreason{color:var(--critink);font-style:italic;font-size:12px}
-.bars .row{display:grid;grid-template-columns:230px 1fr 70px;gap:8px;align-items:center;margin:5px 0;cursor:pointer;border-radius:6px;padding:2px 4px}
+.bars .row{display:grid;grid-template-columns:230px 1fr 104px;gap:8px;align-items:center;margin:5px 0;cursor:pointer;border-radius:6px;padding:2px 4px}
 .bars .row:hover,.bars .row.sel{background:#eef4f8}
 .bars .lab{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bars .track{height:14px;background:#eef1f5;border-radius:0 4px 4px 0;position:relative}
@@ -106,6 +107,7 @@ tr.sub td.name{color:var(--teal)}
 </head>
 <body>
 <header>
+  <img class="logo" src="https://www.eurotexbd.net/sites/default/files/euro-logo1.png" alt="Eurotex Knitwear Limited">
   <div class="eyebrow">Eurotex Group · IE &amp; Planning</div>
   <h1>Sewing Efficiency Review — Line-wise</h1>
   <div class="sub" id="sub"></div>
@@ -128,7 +130,6 @@ tr.sub td.name{color:var(--teal)}
   <div class="grid2">
     <div class="card">
       <h2>Day-wise achievement vs target efficiency</h2>
-      <div class="hint">Bar = achieved eff ÷ target eff for the selection. Click a bar to open that day; click again to return to the full period.</div>
       <div id="dayChart"></div>
       <div class="legend"><span><b style="background:var(--crit)"></b>▼ below 95% of target</span><span><b style="background:var(--warn)"></b>● 95–99.9%</span><span><b style="background:var(--good)"></b>▲ 100%+</span></div>
     </div>
@@ -152,12 +153,6 @@ tr.sub td.name{color:var(--teal)}
 
   <div class="card" id="detail" style="display:none"></div>
 
-  <div class="card" style="margin-top:14px">
-    <h2>Key observations</h2>
-    <ul class="insights" id="insights"></ul>
-  </div>
-
-  <footer id="foot"></footer>
 </main>
 <div class="tip" id="tip"></div>
 <script>
@@ -246,13 +241,13 @@ function lineStatusCounts(rows){
 function renderKPIs(rows){
   const a=agg(rows), s=st(a.ach), c=lineStatusCounts(rows);
   $('kpis').innerHTML=[
-    ['Target efficiency',pct(a.te),'ERP target earn min ÷ available min'],
-    ['Achieved efficiency',pct(a.ae),'Earn min ÷ available min'],
+    ['Target efficiency',pct(a.te),''],
+    ['Achieved efficiency',pct(a.ae),''],
     [`Achievement vs target`,`<span class="rag ${s}">${pct(a.ach)}</span>`,stName[s]||'',`status ${s}`],
     ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
     ['Available min',fmt(a.av),`Earned ${fmt(a.pm)}`],
     ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
-    ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/machine-hr<br>Pcs × style FOB price, ERP`],
+    ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/machine-hr`],
     ['Lines by status',`<span style="color:var(--critink)">▼${c.r}</span> <span style="color:var(--warnink)">●${c.y}</span> <span style="color:var(--goodink)">▲${c.g}</span>`,`${a.lines.size} lines · ${a.days.size} day(s)`],
     ['Avg manpower / line',fmt(a.amp,1),`OP ${fmt(a.aop,1)} · HP ${fmt(a.ahp,1)} · ${fmt(a.ahrs,1)} h/day`],
   ].map(k=>`<div class="kpi ${k[3]||''}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
@@ -278,21 +273,45 @@ function renderDayChart(){
 }
 
 // ---------- reasons ----------
+// Lost (NPT) hours of a below-target line-day:
+//  shortfall hours = working hours x (1 - earned min / target earn min)  (hours not converted into target output)
+//  + for worker unrest: hours the line stopped early vs the factory's normal day (median hours of its lines that day)
+//  remark loss time, where written, is used for its own reason when larger; the rest is shared by the other reasons.
+const MEDH=(()=>{const g={};R.forEach(r=>{(g[r.f+'|'+r.d]=g[r.f+'|'+r.d]||[]).push(r.hrs)});const o={};for(const k in g){const a=g[k].sort((x,y)=>x-y);o[k]=a[Math.floor(a.length/2)]}return o})();
+function nptSplit(r){
+  if(r._npt)return r._npt;
+  const ach=r.tm?r.pm/r.tm:1, short=Math.max(0,r.hrs*(1-ach));
+  const cats=[...new Set(r.rem.map(i=>primary(D.rem[i][4])))];
+  const stopped=cats.includes('unrest')?Math.max(0,(MEDH[r.f+'|'+r.d]||r.hrs)-r.hrs):0;
+  const out={};
+  if(!cats.length){out.__none=short;return r._npt=out}
+  const stated={};r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);stated[p]=(stated[p]||0)+Math.min(x[5]/60,Math.max(r.hrs,1))}});
+  const total=Math.max(short+stopped,stated_sum(stated));
+  Object.assign(out,stated);
+  if(stopped)out.unrest=Math.max(out.unrest||0,stopped);
+  let left=total-stated_sum(out);
+  const free=cats.filter(c=>!(c in out));
+  if(left>0){if(free.length)free.forEach(c=>out[c]=left/free.length);else{const k=Object.keys(out).sort((a,b)=>out[b]-out[a])[0];out[k]+=left}}
+  cats.forEach(c=>{if(!(c in out))out[c]=0});
+  return r._npt=out;
+}
+function stated_sum(o){return Object.values(o).reduce((a,b)=>a+b,0)}
 function renderReasons(rows){
   const bad=rows.filter(r=>st(r.tm?r.pm/r.tm:null)==='r'||st(r.tm?r.pm/r.tm:null)==='y');
   const cnt={},loss={};let none=0;
   bad.forEach(r=>{
+    const n=nptSplit(r);for(const k in n)loss[k]=(loss[k]||0)+n[k];
     if(!r.rem.length){none++;return}
     const ps=new Set(r.rem.map(i=>primary(D.rem[i][4])));
     ps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
-    r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);loss[p]=(loss[p]||0)+x[5]}});
   });
+  const totH=stated_sum(loss);
   const items=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
   const max=Math.max(1,...items.map(x=>x[1]));
   items.push(['__none',none]);
-  $('reasonHint').innerHTML=`${fmt(bad.length)} line-days below 100% of target (▼ red + ● yellow). Counted by the main reason written on the hourly production board. Click a reason to list the line-days.`;
-  $('reasonBars').innerHTML=items.map(([k,v])=>`<div class="row ${S.cat===k?'sel':''}" data-k="${k}"><div class="lab">${k==='__none'?'<i>No remark written</i>':esc(CATL[k])}</div><div class="track">${k==='__none'?`<div style="font-size:11px;color:var(--ink3);padding-left:4px;line-height:14px">${pct(v/Math.max(1,bad.length),0)} of below-target line-days</div>`:`<div class="fill" style="width:${v/max*100}%"></div>`}</div><div class="val">${v}${loss[k]?` · ${fmt(loss[k]/60,0)}h`:''}</div></div>`).join('')
-    +`<div class="muted" style="font-size:11px;margin-top:6px">Number = line-days · hours = loss time written in remarks (where stated).</div>`;
+  $('reasonHint').innerHTML=`${fmt(bad.length)} line-days below target · NPT ${fmt(totH,1)} h`;
+  $('reasonBars').innerHTML=items.map(([k,v])=>`<div class="row ${S.cat===k?'sel':''}" data-k="${k}"><div class="lab">${k==='__none'?'<i>No remark written</i>':esc(CATL[k])}</div><div class="track">${k==='__none'?`<div style="font-size:11px;color:var(--ink3);padding-left:4px;line-height:14px">${pct(v/Math.max(1,bad.length),0)} of below-target line-days</div>`:`<div class="fill" style="width:${v/max*100}%"></div>`}</div><div class="val">${v} d · ${fmt(loss[k]||0,1)} h</div></div>`).join('')
+    +`<div class="muted" style="font-size:11px;margin-top:6px">d = line-days · h = NPT hours</div>`;
   $('reasonBars').querySelectorAll('.row').forEach(el=>el.onclick=()=>{S.cat=S.cat===el.dataset.k?null:el.dataset.k;renderReasonList(rows);renderReasons(rows)});
   renderReasonList(rows);
 }
@@ -302,9 +321,9 @@ function renderReasonList(rows){
   const sel=rows.filter(r=>{const s=st(r.tm?r.pm/r.tm:null);if(s!=='r'&&s!=='y')return false;
     if(S.cat==='__none')return !r.rem.length; return r.rem.some(i=>primary(D.rem[i][4])===S.cat)}).sort((a,b)=>a.d-b.d||a.lid-b.lid);
   box.style.display='';
-  box.innerHTML=`<h2>${S.cat==='__none'?'Below target, no remark written':esc(CATL[S.cat])} <span class="pill">${sel.length} line-days</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="closeCat">close ✕</a></h2>
-  <div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Date</th><th class="l">Factory</th><th class="l">Floor</th><th class="l">Line</th><th class="l">Buyer / Style</th><th>Tgt eff</th><th>Ach eff</th><th>Achv %</th><th class="l">Remarks (hourly board)</th></tr></thead><tbody>
-  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
+  box.innerHTML=`<h2>${S.cat==='__none'?'Below target, no remark written':esc(CATL[S.cat])} <span class="pill">${sel.length} line-days · NPT ${fmt(sel.reduce((a,r)=>a+(nptSplit(r)[S.cat]||0),0),1)} h</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="closeCat">close ✕</a></h2>
+  <div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Date</th><th class="l">Factory</th><th class="l">Floor</th><th class="l">Line</th><th class="l">Buyer / Style</th><th>Tgt eff</th><th>Ach eff</th><th>Achv %</th><th>Hrs</th><th>NPT h</th><th class="l">Remarks (hourly board)</th></tr></thead><tbody>
+  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td>${fmt(r.hrs,1)}</td><td>${fmt(nptSplit(r)[S.cat]||0,1)}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
   $('closeCat').onclick=()=>{S.cat=null;render()};
   box.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const l=LINE[+tr.dataset.l];S.fac=l.f;S.floor=l.fl;S.line=l.id;S.from=null;S.to=null;S.cat=null;render();$('detail').scrollIntoView({behavior:'smooth'})});
 }
@@ -354,7 +373,7 @@ function renderTable(rows){
   else list.sort((x,y)=>String(nameOf(level,x.k)).localeCompare(String(nameOf(level,y.k)),undefined,{numeric:true}));
   title=level==='fac'?'Factory summary':level==='floor'?'Floor summary — '+FAC[S.fac].code:'Line-wise'+(S.floor?' — '+FAC[S.fac].code+' '+S.floor:S.fac!=null?' — '+FAC[S.fac].code:' — all factories');
   hint=level==='line'?'Sorted worst first by achievement vs target. Click a line for day-by-day detail, hourly output and remarks. Click a header to sort.':'Click a row to drill down. Click a header to sort.';
-  $('tblTitle').textContent=title+' · '+rangeLabel(); $('tblHint').textContent=hint;
+  $('tblTitle').textContent=title+' · '+rangeLabel(); $('tblHint').textContent='';
   const extra=level==='line'?['Factory','Floor']:[];
   const so=$('subOpts'); so.style.display=level==='line'?'':'none';
   $('subF').checked=S.subF; $('subFl').checked=S.subFl;
@@ -472,7 +491,7 @@ function hideTip(){$('tip').style.display='none'}
 function render(){
   renderControls();renderCrumb();
   const rows=scopeRows(false);
-  renderKPIs(rows);renderDayChart();renderReasons(rows);renderTable(rows);renderDetail();renderInsights();
+  renderKPIs(rows);renderDayChart();renderReasons(rows);renderTable(rows);renderDetail();
 }
 function dataFixNote(){
   const FC=Object.fromEntries(D.fac.map(f=>[f.id,f.code]));
@@ -483,7 +502,6 @@ function dataFixNote(){
   return t;
 }
 $('sub').textContent=`Line-wise sewing efficiency, ${DAYS[0]}–${DAYS[DAYS.length-1]} ${MON} ${YR} · EKL, BC, TEX1, TEX2, EKGL, CAL (EKLB & EDFL excluded) · Source: Click ERP Sewing Efficiency Report + Hourly Realtime Sewing Production Board`;
-$('foot').innerHTML=`<b>How to read:</b> Target eff = ERP target earn minutes ÷ available minutes. Achieved eff = earned minutes (pcs × SMV) ÷ available minutes (manpower × hours × 60). The achieved-efficiency cell is coloured by achieved ÷ target: <span class="rag r">below 95%</span> <span class="rag y">95–99.9%</span> <span class="rag g">100%+</span>. Reasons come from the remarks written against each line on the hourly production board and are grouped by keyword; the original text is always shown. Loss minutes are as written by the floor and are not verified.<br><b>Money:</b> all values in US$. FOB earned = pieces sewn × the style's FOB price, and CM earned = pieces × CM, both from the ERP Daily Sewing Efficiency Report. CM % of FOB = CM earned ÷ FOB earned. FOB per machine-hour = FOB earned ÷ (operators × working hours).<br><b>Data coverage (days with data in ERP):</b> ${Object.entries(D.days).map(([k,v])=>`${k} ${v.length} days`).join(' · ')}. Lost-minute (NPT) field in ERP is 0 for every line, so it is not used.${dataFixNote()}<br>Generated ${new Date('__GEN__').toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})} · Tahmidur Rahman, Manager IE &amp; Planning`;
 render();
 </script>
 </body>
