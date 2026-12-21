@@ -250,8 +250,7 @@ function lcGroup(item){const t=(item||'').toUpperCase();
   if(/BRA\b|SWIM/.test(t))return 'bra';
   if(/TANK|CAMI|VEST|SLEEVELESS|G\.?\s?TOP/.test(t))return 'tank';
   if(/POLO|JACKET|PLAY ?SUIT|RUMPER|ROMPER|HOODIE|HENLEY|ZIPPED|^SHIRT|SLEEVE SHIRT|HIGH NECK/.test(t))return 'polo';
-  if(/T-?SHIRT|TEE|TOP|SWEAT|SEWAT|SHORT|PANT|JOGG|TROUSER|LEGG|JEGG|BOTTOM|BTM|SKIRT|SWEATER/.test(t))return 'tee';
-  return null}
+  return 'tee'} // everything else (T-shirt, bottoms, dresses, kids wear...) follows the Leggings/Bottom/T-shirt curve by SMV band
 function lcEff(sty){ // sty = [buyer, style, item, smv, runDay, firstOutput]; ERP run day 0 = 1st day; after the last listed day = peak
   const g=lcGroup(sty[2]);if(!g||!sty[3])return null;
   const bands=LC_TABLE[g];let b=bands[0];bands.forEach(x=>{if(sty[3]>=x[0])b=x});
