@@ -32,7 +32,11 @@ select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #cfd7e2;bord
 .crumb{margin:14px 0 4px;font-size:13px;color:var(--ink2)}
 .crumb a{color:var(--teal);cursor:pointer;text-decoration:none}
 .crumb a:hover{text-decoration:underline}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:10px 0 16px}
+.sect{font-size:18px;color:var(--navy);margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--navy)}
+.kgroup{margin-bottom:10px}.kgt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin:0 0 6px 2px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis{display:block;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:10px 0 16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
 .kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
 .kpi .v{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -125,6 +129,7 @@ tr.sub td.name{color:var(--teal)}
   </div>
 
   <div class="crumb" id="crumb"></div>
+  <h2 class="sect">Executive summary</h2>
   <div class="kpis" id="kpis"></div>
 
   <div class="grid2">
@@ -140,6 +145,7 @@ tr.sub td.name{color:var(--teal)}
     </div>
   </div>
 
+  <h2 class="sect">Details</h2>
   <div class="card" style="margin-bottom:14px">
     <h2 id="tblTitle">Summary</h2>
     <div class="hint" id="tblHint"></div>
@@ -269,7 +275,7 @@ function lossAgg(rows){
     {const [t,l,z]=effLosses(r);o.lcAv+=l;o.lcUsd+=l*r.cpmA;o.totAv+=z;o.totUsd+=z*r.cpmA;const lc=rowLC(r);if(lc!=null){o.lcW+=lc*r.av;o.lcN+=r.av}else o.noLc++}
     if(r.tm&&r.pm<r.tm){o.effMin+=r.tm-r.pm;o.effAv+=(r.tm-r.pm)/r.tm*r.av;o.effUsd+=(r.tm-r.pm)/r.tm*r.av*r.cpmA}
     const x=st(r.tm?r.pm/r.tm:null);
-    if(x==='r'||x==='y'){const n=nptSplit(r);o.noRemH+=n.__none||0;if(stated_sum(n)>r.hrs+0.01)o.over++;const h=stated_sum(n)-(n.__none||0);if(h>0){const w=Math.min(stated_sum(r._stated||{}),h),dv=h-w,m=(w*NPT_MP_SHARE+dv)*60*r.mp;o.nptH+=h;o.nptDays++;o.nptMan+=m;o.nptUsd+=m*r.cpmA}}
+    if(x==='r'||x==='y'){const n=nptSplit(r);const h=stated_sum(n);if(h>0){const w=Math.min(stated_sum(r._stated||{}),h),dv=h-w,m=(w*NPT_MP_SHARE+dv)*60*r.mp;o.nptH+=h;o.nptDays++;o.nptMan+=m;o.nptUsd+=m*r.cpmA}}
   });
   // style changes: styles whose first output on the line falls inside the selected days; avg run day = days each line-style has run
   const mm=D.month.slice(5,7), pairs={};
@@ -283,22 +289,27 @@ function lossAgg(rows){
 function renderKPIs(rows){
   const a=agg(rows), s=st(a.ach), c=lineStatusCounts(rows), L=lossAgg(rows);
   const usd=v=>L.haveCpm||v?`US$ ${fmt(v)}`:'–';
-  $('kpis').innerHTML=[
+  const card=k=>`<div class="kpi ${k[3]||''}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`;
+  const groups=[
+   ['Efficiency',[
     ['Target efficiency',pct(a.te),''],
     ['Achieved efficiency',pct(a.ae),`Avail min ${fmt(a.av)}<br>Earn min ${fmt(a.pm)}`],
     [`Achievement vs target`,`<span class="rag ${s}">${pct(a.ach)}</span>`,stName[s]||'',`status ${s}`],
-    ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
-    ['Avg SMV',fmt(a.smv,2),`${fmt(a.qty)} pcs · ${fmt(a.pm)} earn min`],
+    ['Avg SMV',fmt(a.smv,2),`${fmt(a.qty)} pcs · ${fmt(a.pm)} earn min`]]],
+   ['Losses',[
+    ['Efficiency loss (vs target)',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effAv/60)} man-h<br>${fmt(L.effAv)} avail min lost`],
     ['Learning curve loss',usd(L.lcUsd),`${fmt(a.av?L.lcAv/a.av*100:0,1)}% of avail min · ${fmt(L.lcAv/60)} man-h<br>LC eff ${L.lcN?pct(L.lcW/L.lcN):'–'} vs target ${pct(a.te)}`],
     ['Total efficiency loss',usd(L.totUsd),`${fmt(a.av?L.totAv/a.av*100:0,1)}% of avail min · ${fmt(L.totAv/60)} man-h<br>${fmt(L.totAv)} avail min lost`],
-    ['Efficiency loss (vs target)',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effAv/60)} man-h<br>${fmt(L.effAv)} avail min lost`],
-    ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan/60)} man-h · ${fmt(L.nptMan)} min<br>${fmt(L.nptDays)} line-days · no remark ${fmt(L.noRemH,1)} line-h${L.over?`<br><b style="color:var(--critink)">⚠ ${L.over} line-day${L.over>1?'s':''}: NPT above working hours</b>`:''}`],
-    ['Style change',fmt(L.chg),`Avg style run day ${L.runN?fmt(L.runSum/L.runN,1):'–'}<br>${fmt(L.pairs)} line-styles`],
+    ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan/60)} man-h · ${fmt(L.nptMan)} min<br>${fmt(L.nptDays)} line-days`]]],
+   ['Output &amp; earnings',[
+    ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
     ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
-    ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/machine-hr`],
+    ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc`],
+    ['Style change',fmt(L.chg),`Avg style run day ${L.runN?fmt(L.runSum/L.runN,1):'–'}<br>${fmt(L.pairs)} line-styles`]]],
+   ['Lines &amp; manpower',[
     ['Lines by status',`<span style="color:var(--critink)">▼${c.r}</span> <span style="color:var(--warnink)">●${c.y}</span> <span style="color:var(--goodink)">▲${c.g}</span>`,`${a.lines.size} lines · ${a.days.size} day(s)`],
-    ['Avg manpower / line',fmt(a.amp,1),`OP ${fmt(a.aop,1)} · HP ${fmt(a.ahp,1)} · ${fmt(a.ahrs,1)} h/day`],
-  ].map(k=>`<div class="kpi ${k[3]||''}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+    ['Avg manpower / line',fmt(a.amp,1),`OP ${fmt(a.aop,1)} · HP ${fmt(a.ahp,1)} · ${fmt(a.ahrs,1)} h/day`]]]];
+  $('kpis').innerHTML=groups.map(([t,ks])=>`<div class="kgroup"><div class="kgt">${t}</div><div class="kgrid">${ks.map(card).join('')}</div></div>`).join('');
 }
 
 // ---------- day chart ----------
@@ -333,10 +344,13 @@ function nptSplit(r){
   const stopped=cats.includes('unrest')?Math.max(0,(MEDH[r.f+'|'+r.d]||r.hrs)-r.hrs):0;
   const out={};
   r._stated={};
-  if(!cats.length){out.__none=short;return r._npt=out}
+  if(!cats.length)return r._npt=out;  // no remark written: not counted as NPT
   const stated={};r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);stated[p]=(stated[p]||0)+x[5]/60}});
   // NPT is counted against 100% of the line's time: written loss times are taken as written
-  const total=Math.max(short+stopped,stated_sum(stated));
+  // NPT counted against 100% of the line's time, never above the line's working hours that day
+  const cap=Math.max(r.hrs,0), st0=stated_sum(stated), f=st0>cap&&st0>0?cap/st0:1;
+  for(const k in stated)stated[k]*=f;
+  const total=Math.min(cap+stopped,Math.max(short+stopped,stated_sum(stated)));
   Object.assign(out,stated);r._stated=stated;
   if(stopped)out.unrest=Math.max(out.unrest||0,stopped);
   let left=total-stated_sum(out);
@@ -358,9 +372,8 @@ function renderReasons(rows){
   const totH=stated_sum(loss);
   const items=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
   const max=Math.max(1,...items.map(x=>x[1]));
-  items.push(['__none',none]);
-  $('reasonHint').innerHTML=`${fmt(bad.length)} line-days below target · NPT ${fmt(totH,1)} h`;
-  $('reasonBars').innerHTML=items.map(([k,v])=>`<div class="row ${S.cat===k?'sel':''}" data-k="${k}"><div class="lab">${k==='__none'?'<i>No remark written</i>':esc(CATL[k])}</div><div class="track">${k==='__none'?`<div style="font-size:11px;color:var(--ink3);padding-left:4px;line-height:14px">${pct(v/Math.max(1,bad.length),0)} of below-target line-days</div>`:`<div class="fill" style="width:${v/max*100}%"></div>`}</div><div class="val">${v} d · ${fmt(loss[k]||0,1)} h</div></div>`).join('')
+  $('reasonHint').innerHTML=`${fmt(bad.length-none)} line-days with remarks · NPT ${fmt(totH,1)} h`;
+  $('reasonBars').innerHTML=items.map(([k,v])=>`<div class="row ${S.cat===k?'sel':''}" data-k="${k}"><div class="lab">${esc(CATL[k])}</div><div class="track"><div class="fill" style="width:${v/max*100}%"></div></div><div class="val">${v} d · ${fmt(loss[k]||0,1)} h</div></div>`).join('')
     +`<div class="muted" style="font-size:11px;margin-top:6px">d = line-days · h = NPT hours</div>`;
   $('reasonBars').querySelectorAll('.row').forEach(el=>el.onclick=()=>{S.cat=S.cat===el.dataset.k?null:el.dataset.k;renderReasonList(rows);renderReasons(rows)});
   renderReasonList(rows);
@@ -369,11 +382,11 @@ function renderReasonList(rows){
   const box=$('reasonList');
   if(!S.cat){box.style.display='none';return}
   const sel=rows.filter(r=>{const s=st(r.tm?r.pm/r.tm:null);if(s!=='r'&&s!=='y')return false;
-    if(S.cat==='__none')return !r.rem.length; return r.rem.some(i=>primary(D.rem[i][4])===S.cat)}).sort((a,b)=>a.d-b.d||a.lid-b.lid);
+    return r.rem.some(i=>primary(D.rem[i][4])===S.cat)}).sort((a,b)=>a.d-b.d||a.lid-b.lid);
   box.style.display='';
-  box.innerHTML=`<h2>${S.cat==='__none'?'Below target, no remark written':esc(CATL[S.cat])} <span class="pill">${sel.length} line-days · NPT ${fmt(sel.reduce((a,r)=>a+(nptSplit(r)[S.cat]||0),0),1)} h</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="closeCat">close ✕</a></h2>
+  box.innerHTML=`<h2>${esc(CATL[S.cat])} <span class="pill">${sel.length} line-days · NPT ${fmt(sel.reduce((a,r)=>a+(nptSplit(r)[S.cat]||0),0),1)} h</span> <a style="float:right;font-size:12px;color:var(--teal);cursor:pointer" id="closeCat">close ✕</a></h2>
   <div class="tablewrap" style="max-height:420px;margin-top:8px"><table><thead><tr><th class="l">Date</th><th class="l">Factory</th><th class="l">Floor</th><th class="l">Line</th><th class="l">Buyer / Style</th><th>Tgt eff</th><th>Ach eff</th><th>Achv %</th><th>Hrs</th><th>NPT h</th><th class="l">Remarks (hourly board)</th></tr></thead><tbody>
-  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td>${fmt(r.hrs,1)}</td><td${stated_sum(nptSplit(r))>r.hrs+0.01?' style="color:var(--critink);font-weight:700" title="NPT above working hours"':''}>${fmt(nptSplit(r)[S.cat]||0,1)}${stated_sum(nptSplit(r))>r.hrs+0.01?' ⚠':''}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
+  ${sel.map(r=>{const a=r.pm/r.tm,s=st(a);return `<tr class="click" data-l="${r.lid}" data-d="${r.d}"><td class="l">${dayLab(r.d)}</td><td class="l">${FAC[r.f].code}</td><td class="l">${esc(r.fl)}</td><td class="l name">${esc(r.ln)}</td><td class="l">${esc(styleTxt(r))}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${s}"><span class="rag ${s}">${pct(r.pm/r.av)}</span></td><td>${pct(a)}</td><td>${fmt(r.hrs,1)}</td><td>${fmt(nptSplit(r)[S.cat]||0,1)}</td><td class="rem">${remHtml(r)}</td></tr>`}).join('')}</tbody></table></div>`;
   $('closeCat').onclick=()=>{S.cat=null;render()};
   box.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{const l=LINE[+tr.dataset.l];S.fac=l.f;S.floor=l.fl;S.line=l.id;S.from=null;S.to=null;S.cat=null;render();$('detail').scrollIntoView({behavior:'smooth'})});
 }
