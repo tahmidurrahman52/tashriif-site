@@ -238,11 +238,36 @@ function lineStatusCounts(rows){
   const by={};rows.forEach(r=>(by[r.lid]=by[r.lid]||[]).push(r));
   const c={r:0,y:0,g:0};Object.values(by).forEach(rs=>{const s=st(agg(rs).ach);if(s)c[s]++});return c;
 }
+// Eurotex learning curve: [group, [[smvFrom, peak, day1, day2, day3, day4?], ...]]  (efficiency %, SMV bands low -> high)
+const LC_TABLE={
+  tee:[[0,90,50,70,90],[5.1,80,50,60,80],[6.5,75,30,45,60,75],[8.5,65,30,40,50,65]],
+  bra:[[0,75,35,45,65,75],[10.1,70,28,50,50,70],[16,65,30,40,50,65]],
+  tank:[[0,90,45,60,90],[3.51,85,40,55,85],[5.5,75,40,50,75]],
+  polo:[[0,80,30,40,60,80],[12.1,70,30,40,50,70],[16,65,30,40,50,65]],
+  boxer:[[0,90,40,60,90],[3.51,85,40,60,85],[5.51,80,35,55,70,80]]};
+function lcGroup(item){const t=(item||'').toUpperCase();
+  if(/BOXER|BRIEF|PANTY/.test(t))return 'boxer';
+  if(/BRA\b|SWIM/.test(t))return 'bra';
+  if(/TANK|CAMI|VEST|SLEEVELESS|G\.?\s?TOP/.test(t))return 'tank';
+  if(/POLO|JACKET|PLAY ?SUIT|RUMPER|ROMPER|HOODIE|HENLEY|ZIPPED|^SHIRT|SLEEVE SHIRT|HIGH NECK/.test(t))return 'polo';
+  if(/T-?SHIRT|TEE|TOP|SWEAT|SEWAT|SHORT|PANT|JOGG|TROUSER|LEGG|JEGG|BOTTOM|BTM|SKIRT|SWEATER/.test(t))return 'tee';
+  return null}
+function lcEff(sty){ // sty = [buyer, style, item, smv, runDay, firstOutput]; ERP run day 0 = 1st day; after the last listed day = peak
+  const g=lcGroup(sty[2]);if(!g||!sty[3])return null;
+  const bands=LC_TABLE[g];let b=bands[0];bands.forEach(x=>{if(sty[3]>=x[0])b=x});
+  const days=b.slice(2),i=Math.max(0,sty[4]||0);return Math.min(b[1],i<days.length?days[i]:b[1])/100}
+function rowLC(r){ // main style of the day = highest SMV x present; null when the item has no curve
+  if(r._lc!==undefined)return r._lc;const s0=[...r.sty].sort((a,b)=>(b[3]||0)-(a[3]||0))[0];return r._lc=s0?lcEff(s0):null}
+function effLosses(r){ // available minutes lost vs target and vs learning curve (curve below target -> 0)
+  if(!r.tm||!r.av)return [0,0,0];const ae=r.pm/r.av,te=r.tm/r.av,lc=rowLC(r);
+  const tgt=Math.max(0,r.av*(1-ae/te)), tot=Math.max(0,r.av*(1-ae/Math.max(te,lc||0)));
+  return [tgt,Math.max(0,tot-tgt),tot]}
 const NPT_MP_SHARE=0.4; // share of line manpower taken as affected by an NPT written on the hourly board
 function lossAgg(rows){
-  const o={over:0,noRemH:0,effAv:0,nptMan:0,nptH:0,nptUsd:0,nptDays:0,effMin:0,effUsd:0,haveCpm:true,chg:0,runSum:0,runN:0};
+  const o={lcAv:0,lcUsd:0,totAv:0,totUsd:0,lcW:0,lcN:0,noLc:0,over:0,noRemH:0,effAv:0,nptMan:0,nptH:0,nptUsd:0,nptDays:0,effMin:0,effUsd:0,haveCpm:true,chg:0,runSum:0,runN:0};
   rows.forEach(r=>{
     if(!r.cpmA)o.haveCpm=false;
+    {const [t,l,z]=effLosses(r);o.lcAv+=l;o.lcUsd+=l*r.cpmA;o.totAv+=z;o.totUsd+=z*r.cpmA;const lc=rowLC(r);if(lc!=null){o.lcW+=lc*r.av;o.lcN+=r.av}else o.noLc++}
     if(r.tm&&r.pm<r.tm){o.effMin+=r.tm-r.pm;o.effAv+=(r.tm-r.pm)/r.tm*r.av;o.effUsd+=(r.tm-r.pm)/r.tm*r.av*r.cpmA}
     const x=st(r.tm?r.pm/r.tm:null);
     if(x==='r'||x==='y'){const n=nptSplit(r);o.noRemH+=n.__none||0;if(stated_sum(n)>r.hrs+0.01)o.over++;const h=stated_sum(n)-(n.__none||0);if(h>0){const w=Math.min(stated_sum(r._stated||{}),h),dv=h-w,m=(w*NPT_MP_SHARE+dv)*60*r.mp;o.nptH+=h;o.nptDays++;o.nptMan+=m;o.nptUsd+=m*r.cpmA}}
@@ -265,7 +290,9 @@ function renderKPIs(rows){
     [`Achievement vs target`,`<span class="rag ${s}">${pct(a.ach)}</span>`,stName[s]||'',`status ${s}`],
     ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
     ['Avg SMV',fmt(a.smv,2),`${fmt(a.qty)} pcs · ${fmt(a.pm)} earn min`],
-    ['Efficiency loss',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effMin)} earn min<br>${fmt(L.effAv)} avail min lost`],
+    ['Learning curve loss',usd(L.lcUsd),`${fmt(a.av?L.lcAv/a.av*100:0,1)}% of avail min · ${fmt(L.lcAv/60)} man-h<br>LC eff ${L.lcN?pct(L.lcW/L.lcN):'–'} vs target ${pct(a.te)}`],
+    ['Total efficiency loss',usd(L.totUsd),`${fmt(a.av?L.totAv/a.av*100:0,1)}% of avail min · ${fmt(L.totAv/60)} man-h<br>${fmt(L.totAv)} avail min lost`],
+    ['Efficiency loss (vs target)',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effAv/60)} man-h<br>${fmt(L.effAv)} avail min lost`],
     ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan/60)} man-h · ${fmt(L.nptMan)} min<br>${fmt(L.nptDays)} line-days · no remark ${fmt(L.noRemH,1)} line-h${L.over?`<br><b style="color:var(--critink)">⚠ ${L.over} line-day${L.over>1?'s':''}: NPT above working hours</b>`:''}`],
     ['Style change',fmt(L.chg),`Avg style run day ${L.runN?fmt(L.runSum/L.runN,1):'–'}<br>${fmt(L.pairs)} line-styles`],
     ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
@@ -462,13 +489,13 @@ function renderDetail(){
    <div class="kpi"><div class="k">Hours below hourly target</div><div class="v">${hcount?pct(below/hcount,0):'–'}</div><div class="s">${below} of ${hcount} working hours</div></div>
   </div>
   <div class="hint">Styles this month: ${styles.map(x=>`<span class="tag">${esc(x[0])} · ${esc(x[1])} · ${esc(x[2])} · SMV ${x[3]}</span>`).join(' ')}</div>
-  <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Date</th><th class="l">Buyer · Style · Item</th><th>SMV</th><th>Run day</th><th>MP (OP/HP)</th><th>Hrs</th><th>Hourly tgt</th><th class="l">Hourly output</th><th>Target pcs</th><th>Achieved pcs</th><th>Avail min</th><th>Earn min</th><th>Target eff</th><th>Achieved eff</th><th>Achv vs tgt</th><th>CM US$</th><th>FOB US$</th><th>FOB/pc</th><th>CM % FOB</th><th class="l">Reason (hourly board remarks)</th></tr></thead><tbody>`;
+  <div class="tablewrap" style="max-height:none"><table><thead><tr><th class="l">Date</th><th class="l">Buyer · Style · Item</th><th>SMV</th><th>Run day</th><th>MP (OP/HP)</th><th>Hrs</th><th>Hourly tgt</th><th class="l">Hourly output</th><th>Target pcs</th><th>Achieved pcs</th><th>Avail min</th><th>Earn min</th><th>LC eff</th><th>Target eff</th><th>Achieved eff</th><th>Achv vs tgt</th><th>CM US$</th><th>FOB US$</th><th>FOB/pc</th><th>CM % FOB</th><th class="l">Reason (hourly board remarks)</th></tr></thead><tbody>`;
   for(const r of show){
     const ac=r.tm?r.pm/r.tm:null, x=st(ac);
     const mx=Math.max(r.ht||0,...r.hs,1);
     const hb=r.hs.map((v,i)=>`<i class="${r.ht&&v>0&&v<r.ht?'lo':''}" style="height:${Math.max(2,v/mx*22)}px" title="Hour ${i+1}: ${v} pcs${r.ht?' (target '+r.ht+')':''}"></i>`).join('');
     const rd=r.sty.map(s=>s[4]).filter(v=>v!=null);
-    html+=`<tr><td class="l">${dayLab(r.d)}</td><td class="l" style="white-space:normal;min-width:200px;max-width:260px;font-size:11.5px">${r.sty.map(s=>esc([s[0],s[1],s[2]].join(' · '))).join('<br>')||'–'}</td><td>${fmt(r.smv,2)}</td><td>${rd.join(' / ')||'–'}</td><td>${r.mp} <span class="muted">(${r.op}/${r.mp-r.op})</span></td><td>${fmt(r.hrs,1)}</td><td>${r.ht||'–'}</td><td class="l"><span class="hourly">${hb}</span></td><td>${fmt(r.tq)}</td><td>${fmt(r.qty)}</td><td>${fmt(r.av)}</td><td>${fmt(r.pm)}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${x}"><span class="rag ${x}" title="${stName[x]}">${pct(r.pm/r.av)}</span></td><td>${pct(ac)}</td><td>${fmt(r.cm)}</td><td>${r.fob?fmt(r.fob):'–'}</td><td>${r.fob&&r.qty?fmt(r.fob/r.qty,2):'–'}</td><td>${r.fob?pct(r.cm/r.fob):'–'}</td><td class="rem">${remHtml(r)}</td></tr>`;
+    html+=`<tr><td class="l">${dayLab(r.d)}</td><td class="l" style="white-space:normal;min-width:200px;max-width:260px;font-size:11.5px">${r.sty.map(s=>esc([s[0],s[1],s[2]].join(' · '))).join('<br>')||'–'}</td><td>${fmt(r.smv,2)}</td><td>${rd.join(' / ')||'–'}</td><td>${r.mp} <span class="muted">(${r.op}/${r.mp-r.op})</span></td><td>${fmt(r.hrs,1)}</td><td>${r.ht||'–'}</td><td class="l"><span class="hourly">${hb}</span></td><td>${fmt(r.tq)}</td><td>${fmt(r.qty)}</td><td>${fmt(r.av)}</td><td>${fmt(r.pm)}</td><td>${rowLC(r)!=null?pct(rowLC(r),0):'–'}</td><td>${pct(r.tm/r.av)}</td><td class="ragcell ${x}"><span class="rag ${x}" title="${stName[x]}">${pct(r.pm/r.av)}</span></td><td>${pct(ac)}</td><td>${fmt(r.cm)}</td><td>${r.fob?fmt(r.fob):'–'}</td><td>${r.fob&&r.qty?fmt(r.fob/r.qty,2):'–'}</td><td>${r.fob?pct(r.cm/r.fob):'–'}</td><td class="rem">${remHtml(r)}</td></tr>`;
   }
   html+=`</tbody></table></div><div class="legend"><span><span class="hourly"><i style="height:12px"></i></span> hourly output</span><span><span class="hourly"><i class="lo" style="height:12px"></i></span> hour below hourly target</span><span>Run day = days since the style's first output on this line (learning curve)</span></div>`;
   box.innerHTML=html;
