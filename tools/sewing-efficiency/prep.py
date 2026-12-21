@@ -5,6 +5,19 @@ d = json.load(open(src))
 E, H, T, CM = d['E'], d['H'], d['T'], d['C']
 
 FB = d.get('F', {})
+SS = d.get('S', {})   # 'day' -> {'factoryId|FLOOR NAME': [availMin, cost US$ = PER_DAY_MC_COST x RUNNINGMC]}  (ERP Sewing Summary)
+
+
+def floor_cpm():
+    # cost per available minute per factory-day-floor; factory month average where a floor-day is missing
+    out, fac = {}, {}
+    for day, fl in SS.items():
+        for k, (av, cost) in fl.items():
+            f = k.split('|')[0]
+            if av > 0 and cost > 0:
+                out[f"{day}|{k}"] = cost / av
+                a = fac.setdefault(f, [0, 0]); a[0] += cost; a[1] += av
+    return out, {f: c / a for f, (c, a) in fac.items() if a}
 MONTH = {k: d.get(k) for k in ('month', 'monthName', 'mon', 'year')}
 
 # --- Where the ERP Sewing Efficiency Report shows zero output for a line-day but the ERP Daily Sewing
@@ -183,6 +196,7 @@ out = {
     'days': {FAC[k]: sorted(v) for k, v in days_by_fac.items()},
     'orphanRemarks': len(orphan),
     'fob': {f"{e[0]}|{e[4]}": [fob_of(e), 0, 0] for e in E},
+    'cpm': (lambda fc: {f"{e[0]}|{e[4]}": round(fc[0].get(f"{e[0]}|{e[1]}|{e[2]}", fc[1].get(str(e[1]), 0)), 5) for e in E})(floor_cpm()),
     'patched': PATCHED,
     'missingRows': missing,
     **MONTH,

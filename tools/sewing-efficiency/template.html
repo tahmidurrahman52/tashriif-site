@@ -32,7 +32,7 @@ select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #cfd7e2;bord
 .crumb{margin:14px 0 4px;font-size:13px;color:var(--ink2)}
 .crumb a{color:var(--teal);cursor:pointer;text-decoration:none}
 .crumb a:hover{text-decoration:underline}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin:10px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin:10px 0 16px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
 .kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
 .kpi .v{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -164,7 +164,7 @@ const CATL = Object.fromEntries(D.cats);
 const CATORD = D.cats.map(c=>c[0]);
 // row: [day,lid,smv,qty,hrs,mp,op,avail,tq,tmin,pmin,cm,styles,htg,hsum,remIdx]
 const R = D.rows.map(r=>({d:r[0],lid:r[1],smv:r[2],qty:r[3],hrs:r[4],mp:r[5],op:r[6],av:r[7],tq:r[8],tm:r[9],pm:r[10],cm:r[11],sty:r[12],ht:r[13],hs:r[14],rem:r[15]}));
-R.forEach(r=>{const l=LINE[r.lid]; r.f=l.f; r.fl=l.fl; r.ln=l.n; const x=(D.fob||{})[r.d+'|'+r.lid]; r.fob=x?x[0]:0; r.cost=x?x[2]:0; r.mch=r.op*r.hrs;});
+R.forEach(r=>{const l=LINE[r.lid]; r.f=l.f; r.fl=l.fl; r.ln=l.n; const x=(D.fob||{})[r.d+'|'+r.lid]; r.fob=x?x[0]:0; r.cost=x?x[2]:0; r.mch=r.op*r.hrs; r.cpmA=(D.cpm||{})[r.d+'|'+r.lid]||0;});
 const DAYS = [...new Set(R.map(r=>r.d))].sort((a,b)=>a-b);
 const S = {fac:null, floor:null, line:null, from:null, to:null, view:'summary', st:'all', cat:null, sort:null, subF:false, subFl:false};
 Object.defineProperty(S,'day',{get(){return S.from!=null&&S.from===S.to?S.from:null}});
@@ -238,14 +238,35 @@ function lineStatusCounts(rows){
   const by={};rows.forEach(r=>(by[r.lid]=by[r.lid]||[]).push(r));
   const c={r:0,y:0,g:0};Object.values(by).forEach(rs=>{const s=st(agg(rs).ach);if(s)c[s]++});return c;
 }
+function lossAgg(rows){
+  const o={noRemH:0,effAv:0,nptMan:0,nptH:0,nptUsd:0,nptDays:0,effMin:0,effUsd:0,haveCpm:true,chg:0,runSum:0,runN:0};
+  rows.forEach(r=>{
+    if(!r.cpmA)o.haveCpm=false;
+    if(r.tm&&r.pm<r.tm){o.effMin+=r.tm-r.pm;o.effAv+=(r.tm-r.pm)/r.tm*r.av;o.effUsd+=(r.tm-r.pm)/r.tm*r.av*r.cpmA}
+    const x=st(r.tm?r.pm/r.tm:null);
+    if(x==='r'||x==='y'){const n=nptSplit(r);o.noRemH+=n.__none||0;const h=stated_sum(n)-(n.__none||0);if(h>0){o.nptH+=h;o.nptDays++;o.nptMan+=h*60*r.mp;o.nptUsd+=h*60*r.mp*r.cpmA}}
+  });
+  // style changes: styles whose first output on the line falls inside the selected days; avg run day = days each line-style has run
+  const mm=D.month.slice(5,7), pairs={};
+  rows.forEach(r=>r.sty.forEach(x=>{const k=r.lid+'|'+x[1];const p=pairs[k]=pairs[k]||{run:0,started:false};
+    if(x[4]!=null)p.run=Math.max(p.run,x[4]);
+    if(x[5]&&x[5].slice(0,2)===mm){const fd=+x[5].slice(3);if(inRange(fd)&&fd===r.d)p.started=true}}));
+  Object.values(pairs).forEach(p=>{if(p.started)o.chg++;if(p.run>0){o.runSum+=p.run;o.runN++}});
+  o.pairs=Object.keys(pairs).length;
+  return o;
+}
 function renderKPIs(rows){
-  const a=agg(rows), s=st(a.ach), c=lineStatusCounts(rows);
+  const a=agg(rows), s=st(a.ach), c=lineStatusCounts(rows), L=lossAgg(rows);
+  const usd=v=>L.haveCpm||v?`US$ ${fmt(v)}`:'–';
   $('kpis').innerHTML=[
     ['Target efficiency',pct(a.te),''],
-    ['Achieved efficiency',pct(a.ae),''],
+    ['Achieved efficiency',pct(a.ae),`Avail min ${fmt(a.av)}<br>Earn min ${fmt(a.pm)}`],
     [`Achievement vs target`,`<span class="rag ${s}">${pct(a.ach)}</span>`,stName[s]||'',`status ${s}`],
     ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
-    ['Available min',fmt(a.av),`Earned ${fmt(a.pm)}`],
+    ['Avg SMV',fmt(a.smv,2),`${fmt(a.qty)} pcs · ${fmt(a.pm)} earn min`],
+    ['Efficiency loss',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effMin)} earn min<br>${fmt(L.effAv)} avail min lost`],
+    ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan)} avail min<br>${fmt(L.nptDays)} line-days · no remark ${fmt(L.noRemH,1)} line-h`],
+    ['Style change',fmt(L.chg),`Avg style run day ${L.runN?fmt(L.runSum/L.runN,1):'–'}<br>${fmt(L.pairs)} line-styles`],
     ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
     ['FOB earned (US$)',`$${fmt(a.fob)}`,`FOB US$ ${fmt(a.fobpc,2)}/pc · US$ ${fmt(a.fobmh,2)}/machine-hr`],
     ['Lines by status',`<span style="color:var(--critink)">▼${c.r}</span> <span style="color:var(--warnink)">●${c.y}</span> <span style="color:var(--goodink)">▲${c.g}</span>`,`${a.lines.size} lines · ${a.days.size} day(s)`],
@@ -286,8 +307,9 @@ function nptSplit(r){
   const out={};
   if(!cats.length){out.__none=short;return r._npt=out}
   const stated={};r.rem.forEach(i=>{const x=D.rem[i];if(x[5]>0){const p=primary(x[4]);stated[p]=(stated[p]||0)+Math.min(x[5]/60,Math.max(r.hrs,1))}});
-  const total=Math.max(short+stopped,stated_sum(stated));
-  Object.assign(out,stated);
+  // NPT of a line-day never exceeds its lost time (shortfall + stopped hours); written loss times are scaled down to fit
+  const total=short+stopped, st0=stated_sum(stated), f=st0>total&&st0>0?total/st0:1;
+  for(const k in stated)out[k]=stated[k]*f;
   if(stopped)out.unrest=Math.max(out.unrest||0,stopped);
   let left=total-stated_sum(out);
   const free=cats.filter(c=>!(c in out));
