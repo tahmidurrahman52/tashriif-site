@@ -265,15 +265,16 @@ function rowLC(r){ // main style of the day = highest SMV x present; null when t
   if(r._lc!==undefined)return r._lc;const s0=[...r.sty].sort((a,b)=>(b[3]||0)-(a[3]||0))[0];return r._lc=s0?lcEff(s0):null}
 function effLosses(r){ // available minutes lost vs target and vs learning curve (curve below target -> 0)
   if(!r.tm||!r.av)return [0,0,0];const ae=r.pm/r.av,te=r.tm/r.av,lc=rowLC(r);
-  const tgt=Math.max(0,r.av*(1-ae/te)), tot=Math.max(0,r.av*(1-ae/Math.max(te,lc||0)));
-  return [tgt,Math.max(0,tot-tgt),tot]}
+  // signed: positive = loss, negative = gain (line beat its target); curve below target -> 0
+  const tgt=r.av*(1-ae/te), lcl=lc&&lc>te?r.av*ae*(1/te-1/lc):0;
+  return [tgt,lcl,tgt+lcl]}
 const NPT_MP_SHARE=0.4; // share of line manpower taken as affected by an NPT written on the hourly board
 function lossAgg(rows){
   const o={lcAv:0,lcUsd:0,totAv:0,totUsd:0,lcW:0,lcN:0,noLc:0,over:0,noRemH:0,effAv:0,nptMan:0,nptH:0,nptUsd:0,nptDays:0,effMin:0,effUsd:0,haveCpm:true,chg:0,runSum:0,runN:0};
   rows.forEach(r=>{
     if(!r.cpmA)o.haveCpm=false;
     {const [t,l,z]=effLosses(r);o.lcAv+=l;o.lcUsd+=l*r.cpmA;o.totAv+=z;o.totUsd+=z*r.cpmA;const lc=rowLC(r);if(lc!=null){o.lcW+=lc*r.av;o.lcN+=r.av}else o.noLc++}
-    if(r.tm&&r.pm<r.tm){o.effMin+=r.tm-r.pm;o.effAv+=(r.tm-r.pm)/r.tm*r.av;o.effUsd+=(r.tm-r.pm)/r.tm*r.av*r.cpmA}
+    if(r.tm&&r.av){const t=effLosses(r)[0];o.effMin+=r.tm-r.pm;o.effAv+=t;o.effUsd+=t*r.cpmA}
     const x=st(r.tm?r.pm/r.tm:null);
     if(x==='r'||x==='y'){const n=nptSplit(r);const h=stated_sum(n);if(h>0){const w=Math.min(stated_sum(r._stated||{}),h),dv=h-w,m=(w*NPT_MP_SHARE+dv)*60*r.mp;o.nptH+=h;o.nptDays++;o.nptMan+=m;o.nptUsd+=m*r.cpmA}}
   });
@@ -289,6 +290,10 @@ function lossAgg(rows){
 function renderKPIs(rows){
   const a=agg(rows), s=st(a.ach), c=lineStatusCounts(rows), L=lossAgg(rows);
   const usd=v=>L.haveCpm||v?`US$ ${fmt(v)}`:'–';
+  // losses shown as negative red figures, gains as positive green figures
+  const pl=(loss,txt)=>Math.abs(loss)<0.05?txt:`<span style="color:${loss>0?'var(--critink)':'var(--goodink)'}">${loss>0?'−':'+'}${txt}</span>`;
+  const mUsd=v=>L.haveCpm||v?pl(v,`US$ ${fmt(Math.abs(v))}`):'–';
+  const mSub=(v,av)=>`${pl(v,fmt(Math.abs(av?v/av*100:0),1)+'%')} of avail min · ${pl(v,fmt(Math.abs(v/60))+' man-h')}<br>${pl(v,fmt(Math.abs(v)))} avail min`;
   const card=k=>`<div class="kpi ${k[3]||''}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`;
   const groups=[
    ['Efficiency',[
@@ -297,10 +302,10 @@ function renderKPIs(rows){
     [`Achievement vs target`,`<span class="rag ${s}">${pct(a.ach)}</span>`,stName[s]||'',`status ${s}`],
     ['Avg SMV',fmt(a.smv,2),`${fmt(a.qty)} pcs · ${fmt(a.pm)} earn min`]]],
    ['Losses',[
-    ['Efficiency loss (vs target)',usd(L.effUsd),`${fmt(a.av?L.effAv/a.av*100:0,1)}% of avail min · ${fmt(L.effAv/60)} man-h<br>${fmt(L.effAv)} avail min lost`],
-    ['Learning curve loss',usd(L.lcUsd),`${fmt(a.av?L.lcAv/a.av*100:0,1)}% of avail min · ${fmt(L.lcAv/60)} man-h<br>LC eff ${L.lcN?pct(L.lcW/L.lcN):'–'} vs target ${pct(a.te)}`],
-    ['Total efficiency loss',usd(L.totUsd),`${fmt(a.av?L.totAv/a.av*100:0,1)}% of avail min · ${fmt(L.totAv/60)} man-h<br>${fmt(L.totAv)} avail min lost`],
-    ['NPT loss',usd(L.nptUsd),`${fmt(L.nptH,1)} line-h · ${fmt(L.nptMan/60)} man-h · ${fmt(L.nptMan)} min<br>${fmt(L.nptDays)} line-days`]]],
+    ['Efficiency loss (vs target)',mUsd(L.effUsd),mSub(L.effAv,a.av)],
+    ['Learning curve loss',mUsd(L.lcUsd),`${mSub(L.lcAv,a.av).split('<br>')[0]}<br>LC eff ${L.lcN?pct(L.lcW/L.lcN):'–'} vs target ${pct(a.te)}`],
+    ['Total efficiency loss',mUsd(L.totUsd),mSub(L.totAv,a.av)],
+    ['NPT loss',mUsd(L.nptUsd),`${pl(L.nptH,fmt(L.nptH,1)+' line-h')} · ${pl(L.nptH,fmt(L.nptMan/60)+' man-h')} · ${pl(L.nptH,fmt(L.nptMan)+' min')}<br>${fmt(L.nptDays)} line-days`]]],
    ['Output &amp; earnings',[
     ['Pieces',fmt(a.qty),`of ${fmt(a.tq)} target · ${pct(a.qa)}`],
     ['CM earned (US$)',`$${fmt(a.cm)}`,`US$ ${fmt(a.cmpc,3)}/pc · US$ ${fmt(a.cpm,4)}/avail min<br><b>CM = ${pct(a.cmfob)} of FOB</b> (average)`],
