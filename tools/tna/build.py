@@ -36,7 +36,7 @@ TASKS = [
 ]
 TIX = {t: i for i, (t, _) in enumerate(TASKS)}
 DEPTS = sorted({x for _, x in TASKS})
-START = date(2026, 5, 1)          # first TNA month on the dashboard (same as the old sheet)
+START = date(2026, 1, 1)          # first Ex-Factory month on the dashboard (Jan-26, Tahmid 28 Dec 2026; was May-26)
 MON = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 EPOCH = date(1970, 1, 1)
 
@@ -118,8 +118,8 @@ for j in d['jobs']:
             fixed.append(f"{j['j']} {t}")
             p = a
         T.append((TIX[t], pdate(p), pdate(a)))
-    # START is judged per JOB by its Ex-Factory TNA date (Tahmid, 13 Dec 2026): a job shipping from May-26 on keeps
-    # all its tasks, even ones dated before May (e.g. an early Fabric Booking), so a shipment month shows the same
+    # START is judged per JOB by its Ex-Factory TNA date (Tahmid, 13 Dec 2026): a job shipping from START (Jan-26) on keeps
+    # all its tasks, even ones dated before START (e.g. an early Fabric Booking), so a shipment month shows the same
     # number of Fabric Booking and Ex-Factory tasks. Jobs without an Ex-Factory task fall back to the per-task rule.
     T = [x for x in T if x[1]]
     exf = next((p for ti, p, _ in T if ti == TIX["Ex-Factory Date"]), None)
