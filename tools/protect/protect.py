@@ -18,10 +18,10 @@ SHELL_MARK = '<!--ts-gate-shell-->'
 PLAIN_OK = {'months.json', 'guest-data.json', 'guest-feed.json'}
 
 
-def shell(title):
+def shell(title):  # the title stays generic: guests see it while the page opens
     return f'''<!DOCTYPE html>{SHELL_MARK}
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow"><title>{html.escape(title)}</title>
+<meta name="robots" content="noindex,nofollow"><title>My Analysis</title>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f7fa;font:14px system-ui,sans-serif;color:#4a6080}}
 .sp{{width:28px;height:28px;border:3px solid #d0e4f5;border-top-color:#1a3a5c;border-radius:50%;animation:r .8s linear infinite;margin:0 auto 12px}}@keyframes r{{to{{transform:rotate(360deg)}}}}</style>
 </head><body><div><div class="sp"></div>Opening…</div>
