@@ -7,7 +7,7 @@ Usage: python3 -I tools/protect/protect.py <repo root>          # encrypt, then 
 Run it after any build script and BEFORE `git add -A analysis`:
   * analysis/**/index.html (a real page)  ->  index.enc (encrypted)  +  index.html (small login "shell")
   * analysis/**/*.json (data)             ->  encrypted in place (same file name, starts with b"TSE1")
-  * kept as they are: guest.html (guest preview with fake data), months.json (just the month list),
+  * kept as they are: guest.html / guest-*.json (guest copy: real figures, fictional names), months.json (just the month list),
     and pages that are already shells.
 Only the public key is needed, so this runs in any scheduled build without a password.
 """
@@ -15,7 +15,7 @@ import html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 SHELL_MARK = '<!--ts-gate-shell-->'
-PLAIN_OK = {'months.json'}
+PLAIN_OK = {'months.json', 'guest-data.json', 'guest-feed.json'}
 
 
 def shell(title):

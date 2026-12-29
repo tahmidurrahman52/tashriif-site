@@ -19,9 +19,10 @@ The home page and `/cv/` are public. Everything under `/analysis/` is stored **e
 `/login/` unlocks it in the browser with a User ID + password, or lets a visitor continue as a **guest**.
 - Each page is `index.enc` (encrypted) + a small `index.html` shell that loads `/assets/gate.js`.
   Data files keep their names (`data.json`) but are encrypted in place; gate.js decrypts them on the fly.
-- Guests get `guest.html` next to each page: a static copy with random numbers, scrambled names and no
-  scripts, made by `tools/protect/guest_snapshot.js` (run it in a logged-in tab of the real page). Re-make it
-  only when a page's layout changes.
+- Guests get `guest.html` (plus `guest-data.json` / `guest-feed.json`) next to each page: a working copy with every
+  figure unchanged and all company, factory, buyer, style, order, vendor and people names replaced. Refreshed daily by
+  `tools/guest/pull.js` (run in a logged-in tab) + `tools/guest/run.py`. The renaming script and name list are in
+  `tools/guest/state.enc` (encrypted); never commit them unencrypted.
 - Crypto: RSA-3072 site key; the public half is `tools/protect/public.pem`, the private half lives only
   encrypted in `assets/auth.json` (AES-256-GCM, key = PBKDF2-SHA256 of user id + password, 310k rounds).
 - `tools/tna/build.py` and `tools/cpm/build.py` encrypt their output themselves. **After any other build

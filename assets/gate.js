@@ -1,7 +1,7 @@
 /* tashriif.com — login gate for /analysis/.
    Every page under /analysis/ is stored encrypted (index.enc; data .json files encrypted in place); its index.html is a small shell that
    loads this file. Logged in  → decrypt the page and its data in the browser and show it.
-                    Guest      → show guest.html (same layout, fake numbers, blurred).
+                    Guest      → show guest.html (saved copy: real figures, fictional names).
                     Neither    → go to /login/.
    The site's private key is kept in assets/auth.json, encrypted per account with PBKDF2(user id + password).
    The login page loads this file with data-role="login" and uses window.TSAuth. */
@@ -90,7 +90,7 @@
     d.id = 'ts-pill';
     if (mode === 'guest') {
       d.className = 'g';
-      d.innerHTML = '<span class="d"></span><span><b>Guest preview</b> · data hidden</span><a id="ts-act">Log in</a>';
+      d.innerHTML = '<span class="d"></span><span><b>Guest view</b> · names changed</span><a id="ts-act">Log in</a>';
     } else {
       var u = (get(USER) || '').replace(/[<>&"]/g, '');
       d.innerHTML = '<span class="d"></span><span>Signed in' + (u ? ' as <b>' + u + '</b>' : '') + '</span><a id="ts-act">Log out</a>';
