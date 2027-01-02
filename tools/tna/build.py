@@ -163,6 +163,4 @@ import protect; protect.run(root)
 print(json.dumps({"asOf": out['asOf'], "jobs": len(jobs), "rows": len(rows), "pass": st['P'], "fail": st['F'],
                   "stillPending": st['O'], "inHand": st['H'], "otp": round(st['P'] / due * 100, 1) if due else None,
                   "teamLeaders": dict(C.Counter(j[4] for j in jobs).most_common()), "tlMatch": dict(how), "unassignedBuyers": dict(unassigned),
-                  "blankTnaUsedActual": fixed,
-                  "oddYears": sorted({f"{jobs[r[0]][0]} {(EPOCH + __import__('datetime').timedelta(r[2])).isoformat()}"
-                                      for r in rows if abs((EPOCH + __import__('datetime').timedelta(r[2])).year - asof.year) > 1})}))
+                  "blankTnaUsedActual": fixed}))
