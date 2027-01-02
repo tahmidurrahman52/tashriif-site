@@ -12,6 +12,7 @@ Static site for Tahmidur Rahman — CV and analysis portfolio, hosted on GitHub 
 | `/analysis/rental-discrepancy/` | Rental Machine Discrepancy — own stock vs rent, for management discussion |
 | `/analysis/tna/` | TNA Performance — from Click ERP (TNA Achievement Report), refreshed daily 10:05 into `analysis/tna/data.json` by `tools/tna/build.py`: department / task / month / week / MM team leader on-time %, cascade (root vs knock-on) failure analysis |
 | `/analysis/cpm/` | Factory-wise CPM & Efficiency — from Click ERP Sewing Summary, refreshed daily into `analysis/cpm/data.json` by `tools/cpm/pull.js` (run in an ERP tab) + `tools/cpm/build.py`: base / actual / required-marketing (+10%) / marketing CPM, actual / break-even / target efficiency |
+| `/analysis/order-book/` | Order Book Performance Report — from Click ERP (Team Wise Order Summary Rpt.), refreshed monthly into `analysis/order-book/data.json` by `tools/order-book/pull.js` (run in the ERP report tab) + `tools/order-book/build.py`: volume, FOB, CM by buyer and placement month, EDFL and EKLB left out |
 | `/analysis/sewing-review/` | Eurotex Group Sewing Performance Review 2026 — target vs achievement (management review) |
 
 ## Login for /analysis/ (everything under it is encrypted)
